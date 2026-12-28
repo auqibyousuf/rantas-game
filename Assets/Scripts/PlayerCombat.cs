@@ -31,7 +31,10 @@ public class PlayerCombat : MonoBehaviour
     string subtitle;
     float subtitleUntil;
 
+    public bool InTakedown => held != null;
+
     PlayerController controller;
+    PlayerMagic magic;
     int health;
     int combo;            // 0 = not slashing, 1-3 = current slash
     float slashClock;
@@ -43,6 +46,7 @@ public class PlayerCombat : MonoBehaviour
     void Awake()
     {
         controller = GetComponent<PlayerController>();
+        magic = GetComponent<PlayerMagic>();
         health = maxHealth;
     }
 
@@ -51,6 +55,7 @@ public class PlayerCombat : MonoBehaviour
         var k = Keyboard.current;
         var m = Mouse.current;
         if (k == null) return;
+        if (magic != null && magic.Busy) return;
 
         bool slash = k.jKey.wasPressedThisFrame || (m != null && m.leftButton.wasPressedThisFrame);
         bool parry = k.kKey.wasPressedThisFrame || (m != null && m.rightButton.wasPressedThisFrame);
@@ -209,7 +214,7 @@ public class PlayerCombat : MonoBehaviour
     // Called by an enemy when its strike reaches the player.
     public void ReceiveStrike(Frostbound attacker)
     {
-        if (held != null || controller.IsDodging) return;
+        if (held != null || controller.IsDodging || (magic != null && magic.Busy)) return;
         if (parryLeft > 0f)
         {
             attacker.Stun();

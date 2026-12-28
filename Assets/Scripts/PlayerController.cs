@@ -12,6 +12,7 @@ public class PlayerController : MonoBehaviour
     public float dodgeTime = 0.22f;
     public float dodgeCooldown = 0.5f;
 
+    public bool IsGrounded => body.isGrounded;
     public bool IsDodging => dodgeLeft > 0f;
 
     // Set during a takedown, when PlayerCombat moves the player itself.

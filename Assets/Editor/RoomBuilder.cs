@@ -27,6 +27,18 @@ public static class RoomBuilder
         var combat = player.AddComponent<PlayerCombat>();
         combat.blades = Blades(player.transform);
 
+        // A spring to refill the water flask.
+        var spring = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+        spring.name = "Spring";
+        spring.transform.SetParent(room.transform);
+        spring.transform.position = new Vector3(-6, 0.03f, -2);
+        spring.transform.localScale = new Vector3(2, 0.03f, 2);
+        Object.DestroyImmediate(spring.GetComponent<Collider>());
+        var water = new Material(spring.GetComponent<Renderer>().sharedMaterial);
+        water.color = new Color(0.2f, 0.6f, 1f);
+        spring.GetComponent<Renderer>().sharedMaterial = water;
+        player.AddComponent<PlayerMagic>().spring = spring.transform;
+
         var trigger = plate.AddComponent<PlateDoor>();
         trigger.player = player.transform;
         trigger.door = door.transform;

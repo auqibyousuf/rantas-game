@@ -13,3 +13,7 @@
 *.user
 *.apk
 *.aab
+
+# Downloaded characters: not to be shared (see Docs/CHARACTERS.md)
+/Assets/Art/Characters/
+/Assets/Art/Characters.meta

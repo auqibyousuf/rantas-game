@@ -19,6 +19,7 @@ public static class KashmirArt
     static readonly Color Stone = new Color(0.42f, 0.39f, 0.35f);
     static readonly Color Copper = new Color(0.72f, 0.40f, 0.22f);
     static readonly Color Glow = new Color(1f, 0.78f, 0.35f);
+    static readonly Color SnowWhite = new Color(0.90f, 0.93f, 0.98f);
 
     static readonly Dictionary<Color, Material> paints = new Dictionary<Color, Material>();
     static Material source;
@@ -168,8 +169,9 @@ public static class KashmirArt
             Shape(house, PrimitiveType.Cube, "Post", Walnut, new Vector3(x, height / 2, 1.52f), new Vector3(.14f, height, .08f));
 
         Shape(house, PrimitiveType.Cube, "Door", WalnutLight, new Vector3(0, 1.05f, 1.56f), new Vector3(1.2f, 2.1f, .08f));
-        Window(house, new Vector3(-1.9f, 1.4f, 1.56f));
-        Window(house, new Vector3(1.9f, 1.4f, 1.56f));
+        Window(house, new Vector3(-1.9f, 1.4f, 1.56f), true);
+        Window(house, new Vector3(1.9f, 1.4f, 1.56f), true);
+        Details(house, height, kind);
 
         // The dab: a carved wooden balcony that leans over the lane.
         Shape(house, PrimitiveType.Cube, "DabFloor", WalnutLight, new Vector3(0, 2.9f, 1.95f), new Vector3(3.2f, .16f, .9f));
@@ -185,8 +187,8 @@ public static class KashmirArt
                 .transform.localRotation = Quaternion.Euler(side * 32f, 0, 0);
     }
 
-    // Pinjrakari: a lattice of thin walnut strips over a warm window.
-    static void Window(Transform house, Vector3 centre)
+    // Pinjrakari window: a deep walnut frame, pointed arch, lattice and shutters.
+    static void Window(Transform house, Vector3 centre, bool shutters = false)
     {
         Shape(house, PrimitiveType.Cube, "Glass", Glow, centre, new Vector3(1f, 1.1f, .04f));
         foreach (float tilt in new[] { -45f, 45f })
@@ -197,8 +199,115 @@ public static class KashmirArt
                 Shape(house, PrimitiveType.Cube, "Lattice", Walnut, centre + step + Vector3.forward * .05f, new Vector3(.045f, length, .03f))
                     .transform.localRotation = Quaternion.Euler(0, 0, tilt);
             }
-        Shape(house, PrimitiveType.Cube, "Sill", WalnutLight, centre + new Vector3(0, -.63f, .06f), new Vector3(1.2f, .12f, .14f));
-        Shape(house, PrimitiveType.Cube, "Lintel", WalnutLight, centre + new Vector3(0, .63f, .06f), new Vector3(1.2f, .14f, .14f));
+        foreach (float side in new[] { -1f, 1f })
+        {
+            Shape(house, PrimitiveType.Cube, "Jamb", WalnutLight, centre + new Vector3(side * .56f, 0, .12f), new Vector3(.13f, 1.22f, .24f));
+            Shape(house, PrimitiveType.Cube, "Arch", WalnutLight, centre + new Vector3(side * .28f, .8f, .12f), new Vector3(.66f, .11f, .22f))
+                .transform.localRotation = Quaternion.Euler(0, 0, -side * 24f);
+            if (!shutters) continue;
+            Shape(house, PrimitiveType.Cube, "Shutter", WalnutLight, centre + new Vector3(side * .78f, 0, .2f), new Vector3(.32f, 1.12f, .06f))
+                .transform.localRotation = Quaternion.Euler(0, side * 32f, 0);
+        }
+        Shape(house, PrimitiveType.Cube, "Sill", WalnutLight, centre + new Vector3(0, -.66f, .17f), new Vector3(1.36f, .13f, .34f));
+        Shape(house, PrimitiveType.Cube, "Lintel", WalnutLight, centre + new Vector3(0, .63f, .14f), new Vector3(1.3f, .14f, .28f));
+        Snow3D(house, "SnowSill", centre + new Vector3(0, -.6f, .2f), new Vector3(1.3f, .13f, .34f), Quaternion.identity);
+    }
+
+    // Stone base, doorway, gables, chimney, balcony brackets, roof snow and icicles.
+    static void Details(Transform house, float height, int kind)
+    {
+        foreach (float x in new[] { -1.85f, 1.85f })
+            Shape(house, PrimitiveType.Cube, "Plinth", Stone, new Vector3(x, .3f, 1.62f), new Vector3(2.3f, .6f, .26f));
+        Shape(house, PrimitiveType.Cube, "Step", Stone, new Vector3(0, .08f, 1.85f), new Vector3(1.6f, .16f, .6f));
+        foreach (float side in new[] { -1f, 1f })
+        {
+            Shape(house, PrimitiveType.Cube, "Frame", Walnut, new Vector3(side * .68f, 1.1f, 1.64f), new Vector3(.17f, 2.2f, .22f));
+            Shape(house, PrimitiveType.Cube, "Arch", Walnut, new Vector3(side * .34f, 2.35f, 1.64f), new Vector3(.82f, .15f, .22f))
+                .transform.localRotation = Quaternion.Euler(0, 0, -side * 22f);
+        }
+        foreach (float x in new[] { -1.5f, -.5f, .5f, 1.5f })
+            Shape(house, PrimitiveType.Cube, "Bracket", Walnut, new Vector3(x, 2.62f, 1.86f), new Vector3(.13f, .13f, .82f))
+                .transform.localRotation = Quaternion.Euler(-40f, 0, 0);
+        // Ends of the floor beams poking out under the eaves.
+        for (int i = 0; i <= 12; i++)
+            Shape(house, PrimitiveType.Cube, "Bracket", Walnut, new Vector3(-2.75f + i * .458f, height - .28f, 1.66f), new Vector3(.14f, .16f, .34f));
+
+        foreach (float side in new[] { -1f, 1f }) Gable(house, side * 2.9f, height, kind % 2 == 0 ? Brick : Brick * 1.18f);
+        float chimneyX = kind % 2 == 0 ? 1.8f : -1.8f;
+        Shape(house, PrimitiveType.Cube, "Chimney", Brick, new Vector3(chimneyX, height + 1.15f, -.5f), new Vector3(.5f, 1.1f, .5f));
+        Shape(house, PrimitiveType.Cube, "ChimneyCap", Stone, new Vector3(chimneyX, height + 1.75f, -.5f), new Vector3(.66f, .12f, .66f));
+
+        foreach (float side in new[] { -1f, 1f })
+            Snow3D(house, "SnowRoof", new Vector3(0, height + .93f, side * .55f), new Vector3(6.2f, .26f, 1.35f),
+                   Quaternion.Euler(side * 32f, 0, 0));
+        Snow3D(house, "SnowRidge", new Vector3(0, height + 1.1f, 0), new Vector3(6.3f, .3f, .7f), Quaternion.identity);
+        Snow3D(house, "SnowRail", new Vector3(0, 3.49f, 2.38f), new Vector3(3.3f, .14f, .22f), Quaternion.identity);
+
+        for (int i = 0; i < 34; i++)
+        {
+            float length = .1f + .28f * Mathf.PerlinNoise(i * .9f, kind * 3.1f);
+            var ice = Cone(house, "Icicle", Ice, new Vector3(-2.95f + i * .178f, height - .08f - length, 1.8f), 0f, .035f, length);
+            ice.transform.localScale = Vector3.one;
+        }
+    }
+
+    // The triangle of wall that closes each end of the roof.
+    static void Gable(Transform house, float x, float height, Color color)
+    {
+        var gable = Shape(house, PrimitiveType.Cube, "Gable", color, new Vector3(x, height, 0), Vector3.one);
+        var mesh = new Mesh { name = "Gable" };
+        mesh.vertices = new[] { new Vector3(0, 0, -1.5f), new Vector3(0, 1.02f, 0), new Vector3(0, 0, 1.5f),
+                                new Vector3(0, 0, -1.5f), new Vector3(0, 1.02f, 0), new Vector3(0, 0, 1.5f) };
+        mesh.uv = new[] { new Vector2(0, 0), new Vector2(.5f, .34f), new Vector2(1, 0),
+                          new Vector2(0, 0), new Vector2(.5f, .34f), new Vector2(1, 0) };
+        mesh.triangles = new[] { 0, 1, 2, 3, 5, 4 };
+        mesh.RecalculateNormals();
+        mesh.RecalculateTangents();
+        mesh.RecalculateBounds();
+        gable.GetComponent<MeshFilter>().sharedMesh = mesh;
+    }
+
+    // A soft, lumpy pile of snow: 1 x 1 x 1 before scaling, flat underneath.
+    public static GameObject Snow3D(Transform parent, string name, Vector3 position, Vector3 size, Quaternion turn, bool round = false)
+    {
+        var snow = Shape(parent, PrimitiveType.Cube, name, SnowWhite, position, size);
+        snow.transform.localRotation = turn;
+
+        const int columns = 24, rows = 8;
+        var points = new Vector3[(columns + 1) * (rows + 1)];
+        var uv = new Vector2[points.Length];
+        var triangles = new int[columns * rows * 6];
+        float seed = position.x * 1.7f + position.y * 3.3f + position.z * 5.9f;
+        for (int j = 0; j <= rows; j++)
+            for (int i = 0; i <= columns; i++)
+            {
+                float u = i / (float)columns, v = j / (float)rows;
+                // Round off towards every edge, then add lumps.
+                // Clamped: rounding can take the sine just below zero at the far edge.
+                float edge = Mathf.Pow(Mathf.Max(0f, Mathf.Sin(Mathf.PI * u)), .25f) *
+                             Mathf.Pow(Mathf.Max(0f, Mathf.Sin(Mathf.PI * v)), .5f);
+                if (round)
+                {
+                    // Heaps and patches: an uneven circle instead of a rectangle.
+                    float a = u * 2f - 1f, b = v * 2f - 1f;
+                    float reach = .7f + .3f * Mathf.PerlinNoise(u * 4f + seed, v * 4f);
+                    edge = Mathf.Pow(Mathf.Max(0f, 1f - (a * a + b * b) / (reach * reach)), .5f);
+                }
+                float lump = .55f + .75f * Mathf.PerlinNoise(u * size.x * 1.6f + seed, v * size.z * 1.6f);
+                int p = j * (columns + 1) + i;
+                points[p] = new Vector3(u - .5f, edge * lump, v - .5f);
+                uv[p] = new Vector2(u, v);
+                if (i == columns || j == rows) continue;
+                int t = (j * columns + i) * 6, up = p + columns + 1;
+                triangles[t] = p; triangles[t + 1] = up; triangles[t + 2] = up + 1;
+                triangles[t + 3] = p; triangles[t + 4] = up + 1; triangles[t + 5] = p + 1;
+            }
+        var mesh = new Mesh { name = name, vertices = points, uv = uv, triangles = triangles };
+        mesh.RecalculateNormals();
+        mesh.RecalculateTangents();
+        mesh.RecalculateBounds();
+        snow.GetComponent<MeshFilter>().sharedMesh = mesh;
+        return snow;
     }
 
     // Carved panels on the plate door. They ride up with it.

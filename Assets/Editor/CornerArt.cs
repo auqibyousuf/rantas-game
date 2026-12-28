@@ -21,39 +21,37 @@ public static class CornerArt
         {
             bool inCorner = house.name == "House" && house.position.x < -10f && house.position.z < 3f;
             if (!inCorner) continue;
-            float height = 0f;
             foreach (Transform part in house)
             {
-                if (part.name == "Walls") { Texture(part, brick, new Vector2(3f, 3f)); height = part.localScale.y; }
-                else if (part.name == "Door" || part.name.StartsWith("Dab")) Texture(part, wood, new Vector2(2f, 1f));
-                else if (part.name == "Beam" || part.name == "Post") Texture(part, wood, Vector2.one);
-                else if (part.name == "Roof") Texture(part, tiles, new Vector2(3f, 1f));
-                else if (part.name == "Sill" || part.name == "Lintel" || part.name == "Lattice") Texture(part, wood, Vector2.one);
+                string n = part.name;
+                if (n == "Walls") Texture(part, brick, new Vector2(3f, 3f));
+                else if (n == "Gable") Texture(part, brick, new Vector2(1.6f, 1.6f));
+                else if (n == "Chimney") Texture(part, brick, new Vector2(.5f, .8f));
+                else if (n == "Plinth" || n == "Step" || n == "ChimneyCap") Texture(part, stone, new Vector2(1f, .4f));
+                else if (n == "Roof") Texture(part, tiles, new Vector2(3f, 1f));
+                else if (n.StartsWith("Snow")) Texture(part, snow, new Vector2(3f, 1f));
+                else if (n == "Door" || n == "Shutter" || n.StartsWith("Dab")) Texture(part, wood, new Vector2(1f, 1f));
+                else if (n == "Beam" || n == "Post" || n == "Sill" || n == "Lintel" || n == "Lattice" ||
+                         n == "Jamb" || n == "Arch" || n == "Frame" || n == "Bracket") Texture(part, wood, Vector2.one);
             }
-            // Snow lying on the roof and the balcony rail.
-            foreach (float side in new[] { -1f, 1f })
-            {
-                var cap = Block(house, PrimitiveType.Cube, "RoofSnow", new Vector3(0, height + .93f, side * .52f), new Vector3(6.15f, .1f, 1.2f));
-                cap.localRotation = Quaternion.Euler(side * 32f, 0, 0);
-                Texture(cap, snow, new Vector2(3f, 1f));
-            }
-            Texture(Block(house, PrimitiveType.Cube, "RailSnow", new Vector3(0, 3.54f, 2.38f), new Vector3(3.25f, .09f, .15f)), snow, Vector2.one);
         }
 
         // One cobbled surface over the corner, in place of the flat blocks.
         var ground = Block(room, PrimitiveType.Cube, "CornerGround", new Vector3(-6.5f, .01f, 0f), new Vector3(9f, .03f, 18f));
         Texture(ground, stone, new Vector2(3.5f, 7f));
 
-        // Drifts against the houses and loose patches on the cobbles.
+        // Snow banks heaped against the houses, and thin patches on the cobbles.
         var random = new System.Random(7);
         float Next(float low, float high) => low + (float)random.NextDouble() * (high - low);
-        for (int i = 0; i < 26; i++)
+        for (int i = 0; i < 24; i++)
         {
-            bool drift = i < 16;
-            var at = new Vector3(drift ? Next(-10.9f, -9.9f) : Next(-9.5f, -4f), 0f, Next(-7f, 8f));
-            var size = drift ? new Vector3(Next(1f, 2f), Next(.3f, .7f), Next(1.2f, 2.4f))
-                             : new Vector3(Next(.5f, 1.4f), .05f, Next(.5f, 1.4f));
-            Texture(Block(room, PrimitiveType.Sphere, "SnowDrift", at, size), snow, Vector2.one);
+            bool bank = i < 15;
+            var at = bank ? new Vector3(Next(-10.8f, -10.2f), 0f, -7f + i + Next(-.3f, .3f))
+                          : new Vector3(Next(-9.5f, -4f), .01f, Next(-7f, 8f));
+            var size = bank ? new Vector3(Next(1.2f, 2f), Next(.25f, .6f), Next(1.5f, 2.6f))
+                            : new Vector3(Next(.6f, 1.6f), Next(.05f, .1f), Next(.6f, 1.6f));
+            var pile = KashmirArt.Snow3D(room, "SnowBank", at, size, Quaternion.Euler(0f, Next(-20f, 20f), 0f), true);
+            Texture(pile.transform, snow, new Vector2(1f, 1f));
         }
 
         // Firewood stacked for the winter.

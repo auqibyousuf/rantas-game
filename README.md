@@ -21,7 +21,7 @@ Designed and directed by Auqib Yousuf.
 6. 1/2/3 switch weapons. Tap Q to cast Noor (water, fire or snow by weapon); hold Q with a full bar for Noor Awakening. Effects use chinar leaves, Dal lotus, the kangri and Chillai Kalan icicles.
 
 The room is dressed as an old Srinagar lane, and everyone wears a pheran.
-The left corner near the start is the finished-look test (textures, snow, chinar, winter light).
+The lane has 2K textures, snow, chinar trees, winter light and a mountain sky.
 Lantern posts save and heal. Health regrows after 5 s. Press B beside the hakeem (health) or Kak (Noor) to upgrade with Paunse.
 Press T beside Boatman Kak to talk. Voice recordings: see Docs/VOICE.md. R is Chinar Weight.
 

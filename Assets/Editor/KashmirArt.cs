@@ -91,14 +91,9 @@ public static partial class KashmirArt
         Shape(post, PrimitiveType.Cube, "Cap", Copper, new Vector3(0, 1.64f, 0), new Vector3(.44f, .1f, .44f));
     }
 
-    // Old-city Srinagar: cobbles, timber-and-brick houses, lamps and a samovar.
+    // Old-city Srinagar: timber-and-brick houses, lamps and a samovar.
     public static void Lane(Transform room)
     {
-        for (int x = -4; x <= 4; x++)
-            for (int z = -4; z <= 9; z++)
-                Shape(room, PrimitiveType.Cube, "Cobble", (x + z) % 2 == 0 ? Stone : Stone * 0.85f,
-                      new Vector3(x * 2.3f + (z % 2) * .5f, .005f, z * 2.2f + 2f), new Vector3(1.9f, .02f, 1.8f));
-
         for (int i = 0; i < 5; i++)
         {
             float z = -5f + i * 6f;

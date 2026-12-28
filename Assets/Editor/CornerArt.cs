@@ -1,8 +1,8 @@
 using UnityEditor;
 using UnityEngine;
 
-// The "finished look" test: the left corner near the start, with photo
-// textures (2K, from Poly Haven), snow, a chinar tree and winter light. The style guide for the rest.
+// The finished look of the lane: photo textures (2K, from Poly Haven), snow,
+// chinar trees and winter light.
 public static class CornerArt
 {
     static readonly Color Snow = new Color(0.90f, 0.93f, 0.98f);
@@ -10,6 +10,7 @@ public static class CornerArt
 
     public static void Dress(Transform room, Camera cam)
     {
+        tiled.Clear();
         var brick = Photo("red_brick_03", Color.white);
         var wood = Photo("dark_wooden_planks", new Color(1f, 0.82f, 0.66f));   // warmed to walnut
         var stone = Photo("cobblestone_floor_04", new Color(0.85f, 0.85f, 0.9f));
@@ -17,16 +18,19 @@ public static class CornerArt
         var bark = Photo("bark_brown_02", Color.white);
         var snow = Photo("snow_02", new Color(1f, 1f, 1f));
 
+        var paleBrick = Photo("red_brick_03", new Color(1f, 0.86f, 0.72f));
+
+        int number = 0;
         foreach (Transform house in room)
         {
-            bool inCorner = house.name == "House" && house.position.x < -10f && house.position.z < 3f;
-            if (!inCorner) continue;
+            if (house.name != "House") continue;
+            var walls = number++ % 3 == 1 ? paleBrick : brick;   // not every house alike
             foreach (Transform part in house)
             {
                 string n = part.name;
-                if (n == "Walls") Texture(part, brick, new Vector2(3f, 3f));
-                else if (n == "Gable") Texture(part, brick, new Vector2(1.6f, 1.6f));
-                else if (n == "Chimney") Texture(part, brick, new Vector2(.5f, .8f));
+                if (n == "Walls") Texture(part, walls, new Vector2(3f, 3f));
+                else if (n == "Gable") Texture(part, walls, new Vector2(1.6f, 1.6f));
+                else if (n == "Chimney") Texture(part, walls, new Vector2(.5f, .8f));
                 else if (n == "Plinth" || n == "Step" || n == "ChimneyCap") Texture(part, stone, new Vector2(1f, .4f));
                 else if (n == "Roof") Texture(part, tiles, new Vector2(3f, 1f));
                 else if (n.StartsWith("Snow")) Texture(part, snow, new Vector2(3f, 1f));
@@ -36,9 +40,53 @@ public static class CornerArt
             }
         }
 
-        // One cobbled surface over the corner, in place of the flat blocks.
-        var ground = Block(room, PrimitiveType.Cube, "CornerGround", new Vector3(-6.5f, .01f, 0f), new Vector3(9f, .03f, 18f));
-        Texture(ground, stone, new Vector2(3.5f, 7f));
+        // Cobbles everywhere, in tiles so each gets its own nearby lights.
+        var floor = room.Find("Floor");
+        if (floor != null) floor.GetComponent<Renderer>().enabled = false;
+        for (int x = 0; x < 3; x++)
+            for (int z = 0; z < 4; z++)
+            {
+                var ground = Block(room, PrimitiveType.Cube, "Ground",
+                                   new Vector3(-7.333f + x * 7.333f, -.01f, -5.875f + z * 8.25f), new Vector3(7.333f, .03f, 8.25f));
+                Texture(ground, stone, new Vector2(2.8f, 3.2f));
+            }
+
+        // The gate: brick walls with timber bands and a plank door.
+        var gate = new System.Collections.Generic.List<Transform>();
+        foreach (Transform part in room) gate.Add(part);
+        foreach (var part in gate)
+        {
+            if (part.name == "WallLeft" || part.name == "WallRight")
+            {
+                Texture(part, brick, new Vector2(4.5f, 2f));
+                foreach (Transform beam in part) Texture(beam, wood, new Vector2(4f, .2f));
+                var cap = KashmirArt.Snow3D(room, "SnowWall", part.localPosition + Vector3.up * 2f,
+                                            new Vector3(9.1f, .3f, 1.3f), Quaternion.identity);
+                Texture(cap.transform, snow, new Vector2(4f, 1f));
+            }
+            else if (part.name == "Door")
+            {
+                Texture(part, wood, new Vector2(1f, 2f));
+                foreach (Transform panel in part)
+                    if (panel.name == "Panel") Texture(panel, wood, Vector2.one);
+            }
+            else if (part.name == "JumpStep")
+                Texture(part, stone, new Vector2(1.2f, .6f));   // an old stone plinth
+        }
+        var stepSnow = KashmirArt.Snow3D(room, "SnowStep", new Vector3(-4.3f, 1f, 3.3f), new Vector3(2f, .12f, 2f),
+                                         Quaternion.identity, true);
+        Texture(stepSnow.transform, snow, Vector2.one);
+
+        // A ring of stones round the spring.
+        for (int i = 0; i < 16; i++)
+        {
+            float a = i * Mathf.PI * 2f / 16f;
+            var rock = Block(room, PrimitiveType.Sphere, "SpringStone",
+                             new Vector3(-6f + Mathf.Cos(a) * 1.08f, .08f, -2f + Mathf.Sin(a) * 1.08f),
+                             new Vector3(.5f, .24f + (i % 3) * .06f, .42f));
+            rock.localRotation = Quaternion.Euler(0, -i * 22.5f + 90f, 0);
+            Texture(rock, stone, new Vector2(.4f, .4f));
+        }
 
         // Snow banks heaped against the houses, and thin patches on the cobbles.
         var random = new System.Random(7);
@@ -54,6 +102,29 @@ public static class CornerArt
             Texture(pile.transform, snow, new Vector2(1f, 1f));
         }
 
+        for (int i = 0; i < 46; i++)
+        {
+            Vector3 at, size;
+            if (i < 26)        // right-hand houses
+            {
+                at = new Vector3(Next(10.3f, 10.9f), 0f, -7f + i * 1.15f);
+                size = new Vector3(Next(1.1f, 1.8f), Next(.25f, .55f), Next(1.5f, 2.4f));
+            }
+            else if (i < 34)   // left-hand houses beyond the gate
+            {
+                at = new Vector3(Next(-10.9f, -10.3f), 0f, 11.5f + (i - 26) * 1.5f);
+                size = new Vector3(Next(1.1f, 1.8f), Next(.25f, .55f), Next(1.5f, 2.4f));
+            }
+            else               // the foot of the gate wall
+            {
+                int k = i - 34;
+                at = new Vector3((k < 6 ? -10f + k * 1.5f : 2.8f + (k - 6) * 1.5f) + Next(-.2f, .2f), 0f, 9.45f);
+                size = new Vector3(Next(1.4f, 2f), Next(.15f, .35f), Next(.7f, 1f));
+            }
+            var pile = KashmirArt.Snow3D(room, "SnowBank", at, size, Quaternion.Euler(0f, Next(-15f, 15f), 0f), true);
+            Texture(pile.transform, snow, Vector2.one);
+        }
+
         // Firewood stacked for the winter.
         for (int row = 0; row < 3; row++)
             for (int i = 0; i < 5 - row; i++)
@@ -64,6 +135,7 @@ public static class CornerArt
             }
 
         Chinar(room, new Vector3(-8.6f, 0f, 2.5f), bark, random);
+        Chinar(room, new Vector3(8.8f, 0f, 14f), bark, random);
         Light(room, cam);
         room.gameObject.AddComponent<SnowFall>();
     }
@@ -156,11 +228,12 @@ public static class CornerArt
         lantern.range = 8f;
         lantern.intensity = 3f;
 
-        foreach (float z in new[] { -4f, 2.5f })
+        foreach (var spot in new[] { new Vector2(-10f, -4f), new Vector2(-10f, 2.5f), new Vector2(10f, 3f),
+                                     new Vector2(10f, 15f), new Vector2(-10f, 16f) })
         {
             var window = new GameObject("WindowLight").AddComponent<Light>();
             window.transform.SetParent(room, false);
-            window.transform.position = new Vector3(-10f, 1.5f, z);
+            window.transform.position = new Vector3(spot.x, 1.5f, spot.y);
             window.type = LightType.Point;
             window.color = new Color(1f, 0.6f, 0.25f);
             window.range = 5f;
@@ -179,9 +252,14 @@ public static class CornerArt
         return block.transform;
     }
 
+    static readonly System.Collections.Generic.Dictionary<(Material, float, float), Material> tiled =
+        new System.Collections.Generic.Dictionary<(Material, float, float), Material>();
+
     static void Texture(Transform thing, Material painted, Vector2 tiling)
     {
-        var material = new Material(painted) { mainTextureScale = tiling };
+        var key = (painted, tiling.x, tiling.y);      // share materials between parts
+        if (!tiled.TryGetValue(key, out var material) || material == null)
+            tiled[key] = material = new Material(painted) { mainTextureScale = tiling };
         thing.GetComponent<Renderer>().sharedMaterial = material;
     }
 

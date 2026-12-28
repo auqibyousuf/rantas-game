@@ -22,6 +22,7 @@ Designed and directed by Auqib Yousuf.
 
 The room is dressed as an old Srinagar lane, and everyone wears a pheran.
 The left corner near the start is the finished-look test (textures, snow, chinar, winter light).
+Lantern posts save and heal. Health regrows after 5 s. Press B beside the hakeem (health) or Kak (Noor) to upgrade with Paunse.
 Press T beside Boatman Kak to talk. Voice recordings: see Docs/VOICE.md. R is Chinar Weight.
 
 ## Licence

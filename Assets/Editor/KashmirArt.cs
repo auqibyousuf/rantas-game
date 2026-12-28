@@ -80,15 +80,24 @@ public static class KashmirArt
         return pheran;
     }
 
-    // Boatman Kak: brown pheran, white beard and cap.
-    public static void Elder(Transform body)
+    // Boatman Kak (brown pheran) or the hakeem (green): white beard and cap.
+    public static void Elder(Transform body, bool hakeem = false)
     {
         body.GetComponent<Renderer>().enabled = false;
-        Robe(body, Walnut, Cream);
+        Robe(body, hakeem ? new Color(0.12f, 0.32f, 0.22f) : Walnut, Cream);
         Shape(body, PrimitiveType.Sphere, "Head", Skin, new Vector3(0, .65f, 0), Vector3.one * .46f);
         Shape(body, PrimitiveType.Sphere, "Cap", Cream, new Vector3(0, .86f, -.02f), new Vector3(.44f, .24f, .44f));
         Shape(body, PrimitiveType.Sphere, "Beard", Cream, new Vector3(0, .5f, .17f), new Vector3(.3f, .3f, .18f));
         Eyes(body, .68f, .22f, Dark);
+    }
+
+    // A walnut post with a glowing lantern: the save point.
+    public static void SaveLantern(Transform post)
+    {
+        Shape(post, PrimitiveType.Cylinder, "Ring", new Color(0.80f, 0.16f, 0.05f), new Vector3(0, .02f, 0), new Vector3(1.8f, .02f, 1.8f));
+        Shape(post, PrimitiveType.Cylinder, "Post", Walnut, new Vector3(0, .6f, 0), new Vector3(.16f, .6f, .16f));
+        Shape(post, PrimitiveType.Cube, "Flame", Glow, new Vector3(0, 1.4f, 0), new Vector3(.3f, .36f, .3f));
+        Shape(post, PrimitiveType.Cube, "Cap", Copper, new Vector3(0, 1.64f, 0), new Vector3(.44f, .1f, .44f));
     }
 
     static Renderer Robe(Transform body, Color cloth, Color trim)

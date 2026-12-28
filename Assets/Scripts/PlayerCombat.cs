@@ -7,6 +7,8 @@ using UnityEngine.InputSystem;
 public class PlayerCombat : MonoBehaviour
 {
     public int maxHealth = 5;
+    public float regenDelay = 5f;      // seconds without being hit
+    public float regenEvery = 2f;      // then one health this often
     public float slashTime = 0.25f;
     public float hitMoment = 0.08f;
     public float reach = 2.4f;
@@ -28,6 +30,15 @@ public class PlayerCombat : MonoBehaviour
     string subtitle;
     float subtitleUntil;
     AudioSource voice;
+    float nextRegen;
+
+    public void SetHealthLevel(int level)
+    {
+        maxHealth = 5 + level;
+        health = maxHealth;
+    }
+
+    public void HealFully() => health = maxHealth;
 
     public bool InTakedown => held != null;
 
@@ -53,6 +64,11 @@ public class PlayerCombat : MonoBehaviour
     {
         var k = Keyboard.current;
         var m = Mouse.current;
+        if (health < maxHealth && Time.time >= nextRegen)
+        {
+            health++;
+            nextRegen = Time.time + regenEvery;
+        }
         if (k == null) return;
         if (magic != null && magic.Busy) return;
 
@@ -271,6 +287,7 @@ public class PlayerCombat : MonoBehaviour
         }
         combo = 0;
         health--;
+        nextRegen = Time.time + regenDelay;
         if (health <= 0)
         {
             health = maxHealth;

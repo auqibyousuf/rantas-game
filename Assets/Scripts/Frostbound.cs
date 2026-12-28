@@ -151,6 +151,8 @@ public class Frostbound : MonoBehaviour
         if (!enabled) return;   // already freed
         liftLeft = 0f;
         Melt();
+        var progress = player.GetComponent<Progress>();
+        if (progress != null) progress.Freed(name);
         // The broken mask flies off and drops.
         mask.transform.SetParent(null, true);
         mask.AddComponent<BoxCollider>();
@@ -162,6 +164,15 @@ public class Frostbound : MonoBehaviour
         look.material.color = new Color(0.80f, 0.55f, 0.15f);   // warm again
         // Drop back to the ground if freed in mid-air.
         transform.position = new Vector3(transform.position.x, startPosition.y, transform.position.z);
+        body.enabled = false;
+        enabled = false;
+    }
+
+    // Already freed in the saved game: no mask, no fight.
+    public void StayFreed()
+    {
+        mask.SetActive(false);
+        look.material.color = new Color(0.80f, 0.55f, 0.15f);
         body.enabled = false;
         enabled = false;
     }

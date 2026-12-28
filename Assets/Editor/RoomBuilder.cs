@@ -70,6 +70,22 @@ public static class RoomBuilder
 
         CornerArt.Dress(room.transform, cam);
 
+        PlayerPrefs.DeleteKey(Progress.SaveKey);   // a rebuilt room starts a new game
+        var progress = player.AddComponent<Progress>();
+        progress.door = trigger;
+        SaveLantern(room, progress, new Vector3(2.5f, 0f, -1f));
+        SaveLantern(room, progress, new Vector3(0f, 0f, 11.5f));
+
+        var hakeem = GameObject.CreatePrimitive(PrimitiveType.Capsule);
+        hakeem.name = "Hakeem";
+        hakeem.transform.SetParent(room.transform);
+        hakeem.transform.position = new Vector3(6f, 1f, -2f);
+        hakeem.transform.forward = Vector3.left;
+        KashmirArt.Elder(hakeem.transform, true);
+        var healer = hakeem.AddComponent<Shop>();
+        healer.progress = progress;
+        healer.sellsHealth = true;
+
         var kak = GameObject.CreatePrimitive(PrimitiveType.Capsule);
         kak.name = "BoatmanKak";
         kak.transform.SetParent(room.transform);
@@ -78,6 +94,7 @@ public static class RoomBuilder
         KashmirArt.Elder(kak.transform);
         var talk = kak.AddComponent<Talk>();
         talk.player = combat;
+        kak.AddComponent<Shop>().progress = progress;
         talk.lines = new[] { "kak_01", "kak_02", "kak_03", "kak_04", "kak_05" };
 
         Raider(room, combat, new Vector3(-3, 1.1f, 17));
@@ -86,6 +103,15 @@ public static class RoomBuilder
         Raider(room, combat, new Vector3(6, 1.1f, 17));
 
         UnityEditor.SceneManagement.EditorSceneManager.MarkAllScenesDirty();
+    }
+
+    static void SaveLantern(GameObject room, Progress progress, Vector3 position)
+    {
+        var post = new GameObject("SavePoint");
+        post.transform.SetParent(room.transform);
+        post.transform.position = position;
+        KashmirArt.SaveLantern(post.transform);
+        post.AddComponent<SavePoint>().progress = progress;
     }
 
     // Two short curved oar blades, swung around one pivot.
@@ -120,7 +146,7 @@ public static class RoomBuilder
     static void Raider(GameObject room, PlayerCombat player, Vector3 position)
     {
         var raider = GameObject.CreatePrimitive(PrimitiveType.Capsule);
-        raider.name = "Raider";
+        raider.name = "Raider " + position.x;   // unique, so saves can tell them apart
         raider.transform.SetParent(room.transform);
         raider.transform.position = position;
         raider.transform.forward = Vector3.back;

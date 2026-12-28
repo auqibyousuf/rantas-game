@@ -83,6 +83,8 @@ public class PlayerController : MonoBehaviour
 
     public void Nudge(Vector3 step) => body.Move(step);
 
+    public void SetCheckpoint(Vector3 position) => startPosition = position;
+
     public void Respawn()
     {
         // A CharacterController must be off while we teleport it.

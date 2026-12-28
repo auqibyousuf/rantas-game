@@ -64,6 +64,12 @@ public class PlayerMagic : MonoBehaviour
         if (Camera.main != null) view = Camera.main.GetComponent<FollowCamera>();
     }
 
+    public void SetLevel(int level)
+    {
+        noorCost = 34f - level * 5f;
+        awakenTime = 8f + level * 2f;
+    }
+
     public void Gain(float amount)
     {
         if (!Awakened) noor = Mathf.Min(100f, noor + amount);

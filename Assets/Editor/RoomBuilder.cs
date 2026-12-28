@@ -34,6 +34,7 @@ public static class RoomBuilder
         Object.DestroyImmediate(player.GetComponent<CapsuleCollider>());
         player.AddComponent<CharacterController>();
         player.AddComponent<PlayerController>();
+        player.AddComponent<CharacterAnimation>();
         var combat = player.AddComponent<PlayerCombat>();
         var pheran = KashmirArt.Hero(player.transform);
         var hero = Characters.Dress(player, "Hero");
@@ -83,6 +84,7 @@ public static class RoomBuilder
         hakeem.transform.position = new Vector3(6f, 1f, -2f);
         hakeem.transform.forward = Vector3.left;
         KashmirArt.Elder(hakeem.transform, true);
+        hakeem.AddComponent<CharacterAnimation>();
         var healer = hakeem.AddComponent<Shop>();
         healer.progress = progress;
         healer.sellsHealth = true;
@@ -93,6 +95,7 @@ public static class RoomBuilder
         kak.transform.position = new Vector3(-3.5f, 1f, -2f);
         kak.transform.forward = Vector3.right;
         KashmirArt.Elder(kak.transform);
+        kak.AddComponent<CharacterAnimation>();
         Characters.Dress(kak, "Elder");
         var talk = kak.AddComponent<Talk>();
         talk.player = combat;
@@ -155,6 +158,7 @@ public static class RoomBuilder
         Object.DestroyImmediate(raider.GetComponent<CapsuleCollider>());
         raider.AddComponent<CharacterController>();
         var enemy = raider.AddComponent<Frostbound>();
+        raider.AddComponent<CharacterAnimation>();
         enemy.player = player;
         enemy.cloth = KashmirArt.Raider(raider.transform, out var mask);
         enemy.mask = mask;

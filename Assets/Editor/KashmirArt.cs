@@ -3,7 +3,7 @@ using UnityEngine;
 
 // Dresses the grey-box room in Kashmiri clothes and buildings.
 // Everything is built from simple shapes. Only house walls are solid.
-public static class KashmirArt
+public static partial class KashmirArt
 {
     static readonly Color Maroon = new Color(0.45f, 0.07f, 0.12f);
     static readonly Color Tilla = new Color(0.85f, 0.65f, 0.22f);   // gold embroidery
@@ -42,32 +42,24 @@ public static class KashmirArt
         thing.GetComponent<Renderer>().sharedMaterial = material;
     }
 
-    // Pheran, headscarf and boots. Returns the pheran, which glows with magic.
-    public static Renderer Hero(Transform player)
+    // The hero: maroon pheran, gold tilla, cream headscarf. Returns the pheran.
+    public static Renderer Hero(Transform player) => Person(player, new Look
     {
-        player.GetComponent<Renderer>().enabled = false;
-        var pheran = Robe(player, Maroon, Tilla);
-
-        Shape(player, PrimitiveType.Sphere, "Head", Skin, new Vector3(0, .65f, 0), Vector3.one * .46f);
-        Shape(player, PrimitiveType.Sphere, "Scarf", Cream, new Vector3(0, .76f, -.07f), new Vector3(.56f, .46f, .54f));
-        Shape(player, PrimitiveType.Cube, "ScarfTail", Cream, new Vector3(0, .42f, -.34f), new Vector3(.34f, .55f, .06f));
-        Shape(player, PrimitiveType.Cube, "CapBand", Tilla, new Vector3(0, .84f, .17f), new Vector3(.36f, .07f, .08f));
-        Eyes(player, .68f, .22f, Dark);
-        return pheran;
-    }
+        Pheran = Maroon, Trim = Tilla, Skin = new Color(0.90f, 0.70f, 0.56f), Hair = new Color(0.12f, 0.07f, 0.05f),
+        Woman = true, Headwear = "scarf"
+    });
 
     // A Frostbound raider: a person in a dull pheran behind a frost mask.
     public static Renderer Raider(Transform raider, out GameObject mask)
     {
-        raider.GetComponent<Renderer>().enabled = false;
-        var pheran = Robe(raider, Slate, Dark);
-
-        Shape(raider, PrimitiveType.Sphere, "Head", Skin, new Vector3(0, .65f, 0), Vector3.one * .46f);
-        Shape(raider, PrimitiveType.Cylinder, "Cap", Dark, new Vector3(0, .9f, -.02f), new Vector3(.42f, .1f, .42f));
-        Eyes(raider, .68f, .22f, Dark);
+        var pheran = Person(raider, new Look
+        {
+            Pheran = Slate, Trim = Dark, Skin = new Color(0.78f, 0.60f, 0.48f), Hair = new Color(0.10f, 0.07f, 0.06f),
+            Beard = true, Headwear = "karakul"
+        });
 
         // The mask is one piece, so it flies off whole. Children use its own scale.
-        mask = Shape(raider, PrimitiveType.Cube, "FrostMask", Ice, new Vector3(0, .63f, .27f), new Vector3(.42f, .44f, .08f));
+        mask = Shape(raider, PrimitiveType.Cube, "FrostMask", Ice, new Vector3(0, .65f, .25f), new Vector3(.36f, .34f, .06f));
         foreach (float side in new[] { -1f, 1f })
         {
             Shape(mask.transform, PrimitiveType.Cube, "Slit", Dark, new Vector3(side * .22f, .12f, .55f), new Vector3(.26f, .09f, .2f))
@@ -81,16 +73,14 @@ public static class KashmirArt
         return pheran;
     }
 
-    // Boatman Kak (brown pheran) or the hakeem (green): white beard and cap.
-    public static void Elder(Transform body, bool hakeem = false)
+    // Boatman Kak (brown pheran, karakul) or the hakeem (green pheran, turban).
+    public static Renderer Elder(Transform body, bool hakeem = false) => Person(body, new Look
     {
-        body.GetComponent<Renderer>().enabled = false;
-        Robe(body, hakeem ? new Color(0.12f, 0.32f, 0.22f) : Walnut, Cream);
-        Shape(body, PrimitiveType.Sphere, "Head", Skin, new Vector3(0, .65f, 0), Vector3.one * .46f);
-        Shape(body, PrimitiveType.Sphere, "Cap", Cream, new Vector3(0, .86f, -.02f), new Vector3(.44f, .24f, .44f));
-        Shape(body, PrimitiveType.Sphere, "Beard", Cream, new Vector3(0, .5f, .17f), new Vector3(.3f, .3f, .18f));
-        Eyes(body, .68f, .22f, Dark);
-    }
+        Pheran = hakeem ? new Color(0.12f, 0.32f, 0.22f) : new Color(0.36f, 0.23f, 0.14f), Trim = Cream,
+        Skin = new Color(0.84f, 0.64f, 0.50f),
+        Hair = hakeem ? new Color(0.55f, 0.54f, 0.52f) : new Color(0.92f, 0.91f, 0.88f),
+        Beard = true, Headwear = hakeem ? "turban" : "karakul"
+    });
 
     // A walnut post with a glowing lantern: the save point.
     public static void SaveLantern(Transform post)
@@ -99,29 +89,6 @@ public static class KashmirArt
         Shape(post, PrimitiveType.Cylinder, "Post", Walnut, new Vector3(0, .6f, 0), new Vector3(.16f, .6f, .16f));
         Shape(post, PrimitiveType.Cube, "Flame", Glow, new Vector3(0, 1.4f, 0), new Vector3(.3f, .36f, .3f));
         Shape(post, PrimitiveType.Cube, "Cap", Copper, new Vector3(0, 1.64f, 0), new Vector3(.44f, .1f, .44f));
-    }
-
-    static Renderer Robe(Transform body, Color cloth, Color trim)
-    {
-        var robe = Cone(body, "Pheran", cloth, new Vector3(0, -.85f, 0), .60f, .30f, 1.32f);
-        Cone(body, "Hem", trim, new Vector3(0, -.86f, 0), .615f, .59f, .09f);
-        Cone(body, "Collar", trim, new Vector3(0, .42f, 0), .33f, .29f, .07f);
-        Shape(body, PrimitiveType.Cube, "Placket", trim, new Vector3(0, .2f, .37f), new Vector3(.07f, .46f, .05f))
-            .transform.localRotation = Quaternion.Euler(-13f, 0, 0);
-        foreach (float side in new[] { -1f, 1f })
-        {
-            var sleeve = Cone(body, "Sleeve", cloth, new Vector3(side * .55f, -.18f, .08f), .17f, .11f, .58f);
-            sleeve.transform.localRotation = Quaternion.Euler(0, 0, side * 28f);
-            Shape(body, PrimitiveType.Sphere, "Hand", Skin, new Vector3(side * .58f, -.2f, .12f), Vector3.one * .15f);
-            Shape(body, PrimitiveType.Cube, "Boot", Dark, new Vector3(side * .2f, -.93f, .08f), new Vector3(.22f, .14f, .42f));
-        }
-        return robe.GetComponent<Renderer>();
-    }
-
-    static void Eyes(Transform body, float height, float front, Color color)
-    {
-        foreach (float side in new[] { -1f, 1f })
-            Shape(body, PrimitiveType.Sphere, "Eye", color, new Vector3(side * .09f, height, front), Vector3.one * .06f);
     }
 
     // Old-city Srinagar: cobbles, timber-and-brick houses, lamps and a samovar.

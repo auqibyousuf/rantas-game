@@ -18,7 +18,15 @@ public class Frostbound : MonoBehaviour
     public float recoverTime = 0.9f;
     public float stunTime = 2f;
 
-    enum State { Idle, Chase, WindUp, Recover, Stunned }
+    // Kashmiri lines: to be checked with a native speaker.
+    static readonly string[] FreedLines =
+    {
+        "Freed raider: Ba kati chus?  (Where am I?)",
+        "Freed raider: Shukriya...  (Thank you...)",
+        "Freed raider: Mye chhu tur.  (I am cold.)"
+    };
+
+    enum State { Idle, Chase, WindUp, Recover, Stunned, Held }
 
     CharacterController body;
     Renderer look;
@@ -51,6 +59,11 @@ public class Frostbound : MonoBehaviour
         return best;
     }
 
+    // Open to a takedown when parried or when the mask is nearly broken.
+    public bool CanTakedown => state == State.Stunned || strength <= 2;
+
+    public void Hold() => SetState(State.Held, 0f);
+
     void Update()
     {
         Vector3 to = player.transform.position - transform.position;
@@ -70,6 +83,8 @@ public class Frostbound : MonoBehaviour
                 break;
             case State.WindUp:
                 if (timer <= 0f) Strike(to);
+                break;
+            case State.Held:
                 break;
             default:
                 if (timer <= 0f) SetState(State.Chase, 0f);
@@ -102,9 +117,16 @@ public class Frostbound : MonoBehaviour
         else if (state == State.Idle) SetState(State.Chase, 0f);
     }
 
-    void Free()
+    public void Free()
     {
-        mask.SetActive(false);
+        // The broken mask flies off and drops.
+        mask.transform.SetParent(null, true);
+        mask.AddComponent<BoxCollider>();
+        var shard = mask.AddComponent<Rigidbody>();
+        shard.AddForce(Vector3.up * 4f - transform.forward * 3f, ForceMode.VelocityChange);
+        Object.Destroy(mask, 3f);
+        player.Say(FreedLines[Random.Range(0, FreedLines.Length)]);
+
         look.material.color = Color.green;
         body.enabled = false;
         enabled = false;

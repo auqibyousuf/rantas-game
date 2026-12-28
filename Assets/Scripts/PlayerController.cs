@@ -14,6 +14,9 @@ public class PlayerController : MonoBehaviour
 
     public bool IsDodging => dodgeLeft > 0f;
 
+    // Set during a takedown, when PlayerCombat moves the player itself.
+    public bool Locked { get; set; }
+
     CharacterController body;
     float fallSpeed;
     float dodgeLeft;
@@ -33,6 +36,13 @@ public class PlayerController : MonoBehaviour
 
         var k = Keyboard.current;
         if (k == null) return;
+
+        if (Locked)
+        {
+            fallSpeed = 0f;
+            dodgeLeft = 0f;
+            return;
+        }
 
         float x = (k.dKey.isPressed ? 1 : 0) - (k.aKey.isPressed ? 1 : 0);
         float z = (k.wKey.isPressed ? 1 : 0) - (k.sKey.isPressed ? 1 : 0);
@@ -65,6 +75,8 @@ public class PlayerController : MonoBehaviour
 
         body.Move((flat + Vector3.up * fallSpeed) * Time.deltaTime);
     }
+
+    public void Nudge(Vector3 step) => body.Move(step);
 
     public void Respawn()
     {

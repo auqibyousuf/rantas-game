@@ -17,6 +17,7 @@ Designed and directed by Auqib Yousuf.
 2. Menu: **Rantas > Build Test Room**, then press **Play**.
 3. WASD to move, Shift to run, Space to jump.
 4. J or left click to slash, K or right click to parry, F or L to dodge.
+5. E for a takedown on a stunned or weakened raider.
 
 ## Licence
 Copyright (c) 2026 Auqib Yousuf. All rights reserved. See [LICENSE](LICENSE).

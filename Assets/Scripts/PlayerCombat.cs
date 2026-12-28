@@ -13,6 +13,23 @@ public class PlayerCombat : MonoBehaviour
     public float parryWindow = 0.25f;
     public float parryCooldown = 0.45f;
     public Transform blades;
+    public float takedownTime = 1.2f;
+    public float takedownReach = 2.8f;
+
+    // Kashmiri lines: to be checked with a native speaker.
+    static readonly string[] TakedownNames = { "Shikara Turn", "Ghat Push", "Chinar Fall" };
+    static readonly string[] HeroLines =
+    {
+        "Wuch yapaer!  (Look here!)",
+        "Gara gatsh!  (Go home!)",
+        "Bas!  (Enough!)"
+    };
+
+    Frostbound held;
+    float takedownClock;
+    int takedownMove;
+    string subtitle;
+    float subtitleUntil;
 
     PlayerController controller;
     int health;
@@ -39,6 +56,21 @@ public class PlayerCombat : MonoBehaviour
         bool parry = k.kKey.wasPressedThisFrame || (m != null && m.rightButton.wasPressedThisFrame);
 
         parryLeft -= Time.deltaTime;
+
+        if (held != null)
+        {
+            Takedown();
+            return;
+        }
+        if (k.eKey.wasPressedThisFrame && !controller.IsDodging)
+        {
+            var target = TakedownTarget();
+            if (target != null)
+            {
+                StartTakedown(target);
+                return;
+            }
+        }
 
         if (controller.IsDodging)
         {
@@ -101,10 +133,83 @@ public class PlayerCombat : MonoBehaviour
         }
     }
 
+    public void Say(string line)
+    {
+        subtitle = line;
+        subtitleUntil = Time.time + 2.5f;
+    }
+
+    Frostbound TakedownTarget()
+    {
+        Frostbound best = null;
+        float range = takedownReach;
+        foreach (var enemy in Frostbound.All)
+        {
+            float d = Vector3.Distance(transform.position, enemy.transform.position);
+            if (enemy.CanTakedown && d < range) { range = d; best = enemy; }
+        }
+        return best;
+    }
+
+    void StartTakedown(Frostbound target)
+    {
+        held = target;
+        held.Hold();
+        controller.Locked = true;
+        takedownClock = 0f;
+        combo = 0;
+        parryLeft = 0f;
+        Say(TakedownNames[takedownMove] + ":  " + HeroLines[takedownMove]);
+    }
+
+    void Takedown()
+    {
+        takedownClock += Time.deltaTime;
+        float t = Mathf.Clamp01(takedownClock / takedownTime);
+
+        Vector3 to = held.transform.position - transform.position;
+        to.y = 0f;
+        Vector3 forward = to.normalized;
+        float spin = 0f, tilt = 0f;
+
+        if (takedownMove == 0)        // Shikara Turn: circle round them, blades out
+        {
+            Vector3 side = Vector3.Cross(Vector3.up, forward);
+            controller.Nudge(side * 6f * Time.deltaTime + forward * (to.magnitude - 1.3f) * 5f * Time.deltaTime);
+            spin = t * 720f;
+        }
+        else if (takedownMove == 1)   // Ghat Push: draw back, then lunge
+        {
+            float step = t < 0.5f ? -2f : (to.magnitude > 1.1f ? 9f : 0f);
+            controller.Nudge(forward * step * Time.deltaTime);
+            spin = t < 0.5f ? -60f : 0f;
+        }
+        else                          // Chinar Fall: rise like a leaf, drop hard
+        {
+            float lift = t < 0.65f ? 3f : -5.6f;
+            float step = to.magnitude > 1.1f ? 2f : 0f;
+            controller.Nudge((Vector3.up * lift + forward * step) * Time.deltaTime);
+            tilt = t < 0.65f ? -100f : 60f;
+        }
+
+        if (forward != Vector3.zero) transform.forward = forward;
+        if (blades != null) blades.localRotation = Quaternion.Euler(tilt, spin, 0f);
+
+        if (t >= 1f)
+        {
+            var freed = held;
+            held = null;
+            controller.Locked = false;
+            takedownMove = (takedownMove + 1) % TakedownNames.Length;
+            freed.Free();
+            PoseBlades();
+        }
+    }
+
     // Called by an enemy when its strike reaches the player.
     public void ReceiveStrike(Frostbound attacker)
     {
-        if (controller.IsDodging) return;
+        if (held != null || controller.IsDodging) return;
         if (parryLeft > 0f)
         {
             attacker.Stun();
@@ -135,6 +240,11 @@ public class PlayerCombat : MonoBehaviour
 
     void OnGUI()
     {
+        if (held == null && TakedownTarget() != null)
+            GUI.Box(new Rect(Screen.width / 2 - 90, Screen.height - 90, 180, 26), "E: Takedown");
+        if (Time.time < subtitleUntil)
+            GUI.Box(new Rect(Screen.width / 2 - 220, Screen.height - 58, 440, 26), subtitle);
+
         GUI.Box(new Rect(10, 10, 420, 48),
             "Health: " + health + " / " + maxHealth +
             "\nSlash: J / left click   Parry: K / right click   Dodge: F or L");

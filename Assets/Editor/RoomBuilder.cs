@@ -47,13 +47,14 @@ public static class RoomBuilder
         UnityEditor.SceneManagement.EditorSceneManager.MarkAllScenesDirty();
     }
 
-    // Two curved oar blades (grey boxes for now), swung around one pivot.
+    // Two short curved oar blades, swung around one pivot.
     static Transform Blades(Transform player)
     {
         var pivot = new GameObject("Blades").transform;
         pivot.SetParent(player, false);
-        foreach (float side in new[] { -0.6f, 0.6f })
-            Part(pivot, "Blade", new Vector3(side, 0, 0.6f), new Vector3(0.1f, 0.15f, 1f));
+        var source = player.GetComponent<Renderer>().sharedMaterial;
+        OarBlade.Build(pivot, -1f, source);
+        OarBlade.Build(pivot, 1f, source);
         return pivot;
     }
 

@@ -20,7 +20,8 @@ Designed and directed by Auqib Yousuf.
 5. E for a takedown on a stunned or weakened raider.
 6. 1/2/3 switch weapons. Tap Q to cast Noor (water, fire or snow by weapon); hold Q with a full bar for Noor Awakening. Effects use chinar leaves, Dal lotus, the kangri and Chillai Kalan icicles.
 
-The room is dressed as an old Srinagar lane, and everyone wears a pheran. R is Chinar Weight.
+The room is dressed as an old Srinagar lane, and everyone wears a pheran.
+The left corner near the start is the finished-look test (textures, snow, chinar, winter light). R is Chinar Weight.
 
 ## Licence
 Copyright (c) 2026 Auqib Yousuf. All rights reserved. See [LICENSE](LICENSE).

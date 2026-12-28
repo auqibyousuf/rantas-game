@@ -13,7 +13,7 @@ public class KashmirFx : MonoBehaviour
     static readonly Color Clay = new Color(0.60f, 0.25f, 0.14f);
 
     // Outlines seen from above (x, z).
-    static readonly Vector2[] ChinarLeaf =
+    public static readonly Vector2[] ChinarLeaf =
     {
         new Vector2(0f, .50f), new Vector2(.08f, .24f), new Vector2(.20f, .30f), new Vector2(.17f, .12f),
         new Vector2(.48f, .18f), new Vector2(.34f, .02f), new Vector2(.44f, -.08f), new Vector2(.16f, -.10f),

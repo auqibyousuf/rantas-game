@@ -68,6 +68,8 @@ public static class RoomBuilder
         if (follow == null) follow = cam.gameObject.AddComponent<FollowCamera>();
         follow.target = player.transform;
 
+        CornerArt.Dress(room.transform, cam);
+
         Raider(room, combat, new Vector3(-3, 1.1f, 17));
         Raider(room, combat, new Vector3(3, 1.1f, 18));
         Raider(room, combat, new Vector3(-6, 1.1f, 18));

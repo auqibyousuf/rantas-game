@@ -36,7 +36,8 @@ public static class RoomBuilder
         player.AddComponent<PlayerController>();
         var combat = player.AddComponent<PlayerCombat>();
         var pheran = KashmirArt.Hero(player.transform);
-        combat.cloth = pheran;
+        var hero = Characters.Dress(player, "Hero");
+        combat.cloth = hero != null ? hero : pheran;
         combat.weapons = new[] { Blades(player.transform), Sickles(player.transform), Bow(player.transform) };
         combat.blades = combat.weapons[0];
         combat.weapons[1].gameObject.SetActive(false);
@@ -92,6 +93,7 @@ public static class RoomBuilder
         kak.transform.position = new Vector3(-3.5f, 1f, -2f);
         kak.transform.forward = Vector3.right;
         KashmirArt.Elder(kak.transform);
+        Characters.Dress(kak, "Elder");
         var talk = kak.AddComponent<Talk>();
         talk.player = combat;
         kak.AddComponent<Shop>().progress = progress;
@@ -156,6 +158,8 @@ public static class RoomBuilder
         enemy.player = player;
         enemy.cloth = KashmirArt.Raider(raider.transform, out var mask);
         enemy.mask = mask;
+        var model = Characters.Dress(raider, "Raider", mask);
+        if (model != null) enemy.cloth = model;
     }
 
     static GameObject Box(GameObject parent, string name, Vector3 position, Vector3 size)

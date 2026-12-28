@@ -57,6 +57,12 @@ public class Frostbound : MonoBehaviour
     }
 
     // Open to a takedown when parried or when the mask is nearly broken.
+    // Animation for the raider's state; null means plain standing or walking.
+    public string Pose =>
+        !enabled ? "Freed" :
+        state == State.WindUp || state == State.Recover ? "Slash" :
+        state == State.Stunned || state == State.Held ? "Hit" : null;
+
     public bool CanTakedown => state == State.Stunned || strength <= 2;
 
     public void Hold()

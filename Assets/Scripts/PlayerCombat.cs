@@ -41,6 +41,8 @@ public class PlayerCombat : MonoBehaviour
     public void HealFully() => health = maxHealth;
 
     public bool InTakedown => held != null;
+    public int ComboStep => combo;
+    public bool Parrying => parryLeft > 0f;
 
     PlayerController controller;
     PlayerMagic magic;

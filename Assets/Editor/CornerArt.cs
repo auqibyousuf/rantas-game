@@ -143,9 +143,10 @@ public static class CornerArt
         RenderSettings.fogMode = FogMode.Linear;
         RenderSettings.fogColor = haze;
         RenderSettings.fogStartDistance = 16f;
-        RenderSettings.fogEndDistance = 55f;
-        cam.clearFlags = CameraClearFlags.SolidColor;
+        RenderSettings.fogEndDistance = 75f;
+        cam.clearFlags = CameraClearFlags.SolidColor;   // used only if the sky fails
         cam.backgroundColor = haze;
+        SkyArt.Apply(cam);
 
         var lantern = new GameObject("LanternLight").AddComponent<Light>();
         lantern.transform.SetParent(room, false);

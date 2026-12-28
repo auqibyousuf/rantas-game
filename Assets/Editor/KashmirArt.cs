@@ -292,6 +292,50 @@ public static partial class KashmirArt
             Shape(wall.transform, PrimitiveType.Cube, "Beam", Walnut, new Vector3(0, y, -.52f), new Vector3(1f, .05f, .08f));
     }
 
+    // The rooftop course: two plank ledges, a carved screen to run along, a ring and a chest.
+    public static void Course(Transform room, Progress progress)
+    {
+        Ledge(room, new Vector3(8.85f, 3f, -2f), new Vector3(2.5f, .3f, 3f));
+        Ledge(room, new Vector3(8.85f, 3f, 8.25f), new Vector3(2.5f, .3f, 2.5f));
+
+        var screen = Shape(room, PrimitiveType.Cube, "RunWall", WalnutLight, new Vector3(10.3f, 4.5f, 3f), new Vector3(.4f, 4f, 9f));
+        screen.AddComponent<BoxCollider>();
+        for (float z = -1.2f; z <= 7.3f; z += .85f)
+            Shape(room, PrimitiveType.Cube, "RunTrim", Walnut, new Vector3(10.07f, 4.5f, z), new Vector3(.08f, 3.9f, .1f));
+        foreach (float y in new[] { 2.6f, 6.4f })
+            Shape(room, PrimitiveType.Cube, "RunTrim", Walnut, new Vector3(10.05f, y, 3f), new Vector3(.14f, .2f, 9f));
+
+        var ring = new GameObject("HookRing").transform;
+        ring.SetParent(room, false);
+        ring.localPosition = new Vector3(8.6f, 4.5f, -2f);
+        ring.gameObject.AddComponent<HookPoint>();
+        for (int i = 0; i < 12; i++)
+        {
+            float a = i * Mathf.PI / 6f;
+            Shape(ring, PrimitiveType.Cube, "Ring", Tilla, new Vector3(Mathf.Cos(a) * .35f, Mathf.Sin(a) * .35f + .6f, 0), new Vector3(.19f, .1f, .1f))
+                .transform.localRotation = Quaternion.Euler(0, 0, i * 30f + 90f);
+        }
+        Shape(ring, PrimitiveType.Cube, "Chain", Dark, new Vector3(.8f, 1.05f, 0), new Vector3(1.8f, .07f, .07f));
+
+        var chest = new GameObject("Chest of the roofs").transform;
+        chest.SetParent(room, false);
+        chest.localPosition = new Vector3(8.8f, 3.15f, 8.4f);
+        Shape(chest, PrimitiveType.Cube, "Box", WalnutLight, new Vector3(0, .3f, 0), new Vector3(.9f, .6f, .6f));
+        Shape(chest, PrimitiveType.Cylinder, "Lid", Walnut, new Vector3(0, .6f, 0), new Vector3(.6f, .45f, .5f))
+            .transform.localRotation = Quaternion.Euler(0, 0, 90f);
+        Shape(chest, PrimitiveType.Cube, "Lock", Tilla, new Vector3(0, .45f, -.32f), new Vector3(.16f, .2f, .06f));
+        chest.gameObject.AddComponent<Chest>().progress = progress;
+    }
+
+    static void Ledge(Transform room, Vector3 centre, Vector3 size)
+    {
+        var deck = Shape(room, PrimitiveType.Cube, "Ledge", WalnutLight, centre, size);
+        deck.AddComponent<BoxCollider>();
+        foreach (float z in new[] { -.4f, .4f })
+            Shape(room, PrimitiveType.Cube, "LedgeBrace", Walnut, centre + new Vector3(.55f, -.75f, z * size.z), new Vector3(2f, .16f, .16f))
+                .transform.localRotation = Quaternion.Euler(0, 0, 38f);
+    }
+
     static void Samovar(Transform room, Vector3 position)
     {
         var pot = new GameObject("Samovar").transform;

@@ -57,6 +57,15 @@ public class Progress : MonoBehaviour
         data.paunse += 15;
     }
 
+    // Pays a one-time reward. False if it was already taken in this game.
+    public bool Claim(string what, int amount)
+    {
+        if (data.freed.Contains(what)) return false;
+        data.freed.Add(what);
+        data.paunse += amount;
+        return true;
+    }
+
     public void Save(Vector3 checkpoint)
     {
         data.checkpoint = checkpoint;

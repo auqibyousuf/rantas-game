@@ -82,7 +82,7 @@ public class PlayerMagic : MonoBehaviour
 
         if (spring != null && Flat(spring.position - transform.position) < 1.5f) Gain(100f);
 
-        bool free = !Busy && !combat.InTakedown && !controller.IsDodging;
+        bool free = !Busy && !combat.InTakedown && !controller.IsDodging && !controller.IsHooking;
         ReadQ(k, free);
         if (free && k.rKey.wasPressedThisFrame && Time.time >= nextSlam) StartSlam();
         if (Busy) Slam();

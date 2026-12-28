@@ -18,7 +18,7 @@ Designed and directed by Auqib Yousuf.
 3. Click the game, then turn the camera with the mouse (Esc frees it). WASD to move, Shift to run, Space to jump.
 4. J or left click to slash, K or right click to parry, F or L to dodge.
 5. E for a takedown on a stunned or weakened raider.
-6. 1/2/3 switch weapons. Tap Q to cast Noor (water, fire or snow by weapon); hold Q with a full bar for Noor Awakening. Effects use chinar leaves, Dal lotus, the kangri and Chillai Kalan icicles.
+6. 1/2/3 switch weapons. G hooks a copper ring; jump beside a wall holding W to wall run. Tap Q to cast Noor (water, fire or snow by weapon); hold Q with a full bar for Noor Awakening. Effects use chinar leaves, Dal lotus, the kangri and Chillai Kalan icicles.
 
 The room is dressed as an old Srinagar lane, and everyone wears a pheran.
 The lane has 2K textures, snow, chinar trees, winter light and a mountain sky.

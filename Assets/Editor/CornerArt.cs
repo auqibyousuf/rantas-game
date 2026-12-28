@@ -70,6 +70,8 @@ public static class CornerArt
                 foreach (Transform panel in part)
                     if (panel.name == "Panel") Texture(panel, wood, Vector2.one);
             }
+            else if (part.name == "Ledge" || part.name == "LedgeBrace" || part.name == "RunWall" || part.name == "RunTrim")
+                Texture(part, wood, part.name == "RunWall" ? new Vector2(4f, 2f) : Vector2.one);
             else if (part.name == "JumpStep")
                 Texture(part, stone, new Vector2(1.2f, .6f));   // an old stone plinth
         }

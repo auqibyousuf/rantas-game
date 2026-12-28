@@ -50,6 +50,7 @@ public class CharacterAnimation : MonoBehaviour
             else if (combat.ComboStep > 0) { state = "Slash"; key = "Slash" + combat.ComboStep; }
             else if (combat.Parrying) state = key = "Parry";
             else if (combat.InTakedown) state = key = "Slash";
+            else if (controller.IsWallRunning) state = key = "Run";
             else if (!controller.IsGrounded) state = key = "Jump";
         }
 

@@ -92,7 +92,7 @@ public class PlayerCombat : MonoBehaviour
             Takedown();
             return;
         }
-        if (k.eKey.wasPressedThisFrame && !controller.IsDodging)
+        if (k.eKey.wasPressedThisFrame && !controller.IsDodging && !controller.IsHooking)
         {
             var target = TakedownTarget();
             if (target != null)

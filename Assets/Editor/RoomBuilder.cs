@@ -75,6 +75,7 @@ public static class RoomBuilder
         PlayerPrefs.DeleteKey(Progress.SaveKey);   // a rebuilt room starts a new game
         var progress = player.AddComponent<Progress>();
         progress.door = trigger;
+        KashmirArt.Course(room.transform, progress);
         SaveLantern(room, progress, new Vector3(2.5f, 0f, -1f));
         SaveLantern(room, progress, new Vector3(0f, 0f, 11.5f));
 

@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // A Frostbound raider: a person under a frost mask. Breaking the mask frees them.
-// Body colour: grey = calm, yellow = about to strike, blue = stunned, green = freed.
+// Pheran colour: slate = calm, yellow = about to strike, blue = stunned, mustard = freed.
 [RequireComponent(typeof(CharacterController))]
 public class Frostbound : MonoBehaviour
 {
@@ -10,6 +10,7 @@ public class Frostbound : MonoBehaviour
 
     public PlayerCombat player;
     public GameObject mask;
+    public Renderer cloth;        // the pheran; its colour shows the state
     public int maskStrength = 8;
     public float speed = 3f;
     public float noticeRange = 6f;
@@ -30,6 +31,7 @@ public class Frostbound : MonoBehaviour
 
     CharacterController body;
     Renderer look;
+    Color calm;
     State state;
     float timer;
     int strength;
@@ -40,7 +42,8 @@ public class Frostbound : MonoBehaviour
     void Awake()
     {
         body = GetComponent<CharacterController>();
-        look = GetComponent<Renderer>();
+        look = cloth != null ? cloth : GetComponent<Renderer>();
+        calm = look.material.color;
         startPosition = transform.position;
         strength = maskStrength;
         SetState(State.Idle, 0f);
@@ -164,7 +167,7 @@ public class Frostbound : MonoBehaviour
         Object.Destroy(mask, 3f);
         player.Say(FreedLines[Random.Range(0, FreedLines.Length)]);
 
-        look.material.color = Color.green;
+        look.material.color = new Color(0.80f, 0.55f, 0.15f);   // warm again
         // Drop back to the ground if freed in mid-air.
         transform.position = new Vector3(transform.position.x, startPosition.y, transform.position.z);
         body.enabled = false;
@@ -188,7 +191,7 @@ public class Frostbound : MonoBehaviour
         timer = time;
         look.material.color =
             next == State.WindUp ? Color.yellow :
-            next == State.Stunned ? Color.cyan : Color.gray;
+            next == State.Stunned ? Color.cyan : calm;
     }
 
     void Melt()

@@ -12,6 +12,7 @@ public class PlayerCombat : MonoBehaviour
     public float reach = 2.4f;
     public float parryWindow = 0.25f;
     public float parryCooldown = 0.45f;
+    public Renderer cloth;             // the pheran, which glows with magic
     public Transform blades;           // the weapon in hand
     public Transform[] weapons;        // 0 oar blades, 1 ember sickles, 2 ice bow
     public int Weapon { get; private set; }

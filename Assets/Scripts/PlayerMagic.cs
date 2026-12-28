@@ -50,7 +50,7 @@ public class PlayerMagic : MonoBehaviour
     {
         controller = GetComponent<PlayerController>();
         combat = GetComponent<PlayerCombat>();
-        body = GetComponent<Renderer>();
+        body = combat.cloth != null ? combat.cloth : GetComponent<Renderer>();
         bodyColor = body.material.color;
         aura = gameObject.AddComponent<Light>();
         aura.type = LightType.Point;

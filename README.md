@@ -15,7 +15,7 @@ Designed and directed by Auqib Yousuf.
 ## Try it
 1. Create a Unity 6 (URP) project and copy in the `Assets` folder.
 2. Menu: **Rantas > Build Test Room**, then press **Play**.
-3. WASD to move, Shift to run, Space to jump.
+3. Click the game, then turn the camera with the mouse (Esc frees it). WASD to move, Shift to run, Space to jump.
 4. J or left click to slash, K or right click to parry, F or L to dodge.
 5. E for a takedown on a stunned or weakened raider.
 6. 1/2/3 switch weapons. Tap Q to cast Noor (water, fire or snow by weapon); hold Q with a full bar for Noor Awakening. Effects use chinar leaves, Dal lotus, the kangri and Chillai Kalan icicles.

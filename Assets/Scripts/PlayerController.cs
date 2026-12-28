@@ -49,6 +49,9 @@ public class PlayerController : MonoBehaviour
         float x = (k.dKey.isPressed ? 1 : 0) - (k.aKey.isPressed ? 1 : 0);
         float z = (k.wKey.isPressed ? 1 : 0) - (k.sKey.isPressed ? 1 : 0);
         Vector3 move = Vector3.ClampMagnitude(new Vector3(x, 0, z), 1f);
+        // W moves the way the camera looks.
+        if (Camera.main != null)
+            move = Quaternion.Euler(0f, Camera.main.transform.eulerAngles.y, 0f) * move;
         float speed = (k.leftShiftKey.isPressed ? runSpeed : walkSpeed) * SpeedBoost;
 
         if (body.isGrounded)

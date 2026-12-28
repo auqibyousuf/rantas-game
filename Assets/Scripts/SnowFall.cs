@@ -20,8 +20,9 @@ public class SnowFall : MonoBehaviour
 
     Vector3 Spot(float height)
     {
-        Vector3 centre = Camera.main != null ? Camera.main.transform.position + new Vector3(0f, 0f, 10f) : Vector3.zero;
-        return new Vector3(centre.x + Random.Range(-14f, 14f), height, centre.z + Random.Range(-10f, 14f));
+        Vector3 centre = Camera.main != null ? Camera.main.transform.position + Vector3.ProjectOnPlane(Camera.main.transform.forward, Vector3.up).normalized * 9f
+            : Vector3.zero;
+        return new Vector3(centre.x + Random.Range(-14f, 14f), height, centre.z + Random.Range(-14f, 14f));
     }
 
     void Update()

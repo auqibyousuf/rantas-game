@@ -34,6 +34,8 @@ public class Frostbound : MonoBehaviour
     float timer;
     int strength;
     Vector3 startPosition;
+    float liftLeft;
+    GameObject ice;
 
     void Awake()
     {
@@ -62,7 +64,11 @@ public class Frostbound : MonoBehaviour
     // Open to a takedown when parried or when the mask is nearly broken.
     public bool CanTakedown => state == State.Stunned || strength <= 2;
 
-    public void Hold() => SetState(State.Held, 0f);
+    public void Hold()
+    {
+        liftLeft = 0f;
+        SetState(State.Held, 0f);
+    }
 
     void Update()
     {
@@ -91,7 +97,13 @@ public class Frostbound : MonoBehaviour
                 break;
         }
 
-        body.SimpleMove(walk);
+        if (liftLeft > 0f)
+        {
+            // Water holds them in the air, then lets them drop.
+            if (liftLeft > 1.3f) body.Move(Vector3.up * 6f * Time.deltaTime);
+            liftLeft -= Time.deltaTime;
+        }
+        else body.SimpleMove(walk);
     }
 
     void Strike(Vector3 to)
@@ -110,6 +122,29 @@ public class Frostbound : MonoBehaviour
     public void Stun() => SetState(State.Stunned, stunTime);
     public void Stun(float time) => SetState(State.Stunned, time);
 
+    public void Lift(float time)
+    {
+        Stun(time);
+        liftLeft = time;
+    }
+
+    public void Freeze(float time)
+    {
+        Stun(time);
+        if (ice != null) return;
+        ice = Flyer.Shape(PrimitiveType.Cube, new Color(0.7f, 0.95f, 1f), new Vector3(1.4f, 0.55f, 1.4f));
+        ice.transform.SetParent(transform, false);
+        ice.transform.localPosition = new Vector3(0f, -0.7f, 0f);
+    }
+
+    public void Burn(int damage)
+    {
+        if (state == State.Held) return;
+        strength -= damage;
+        if (strength <= 0) Free();
+        else if (state == State.Idle) SetState(State.Chase, 0f);
+    }
+
     public void TakeHit(int damage)
     {
         // A stunned raider takes double damage: the reward for a parry.
@@ -120,6 +155,9 @@ public class Frostbound : MonoBehaviour
 
     public void Free()
     {
+        if (!enabled) return;   // already freed
+        liftLeft = 0f;
+        Melt();
         // The broken mask flies off and drops.
         mask.transform.SetParent(null, true);
         mask.AddComponent<BoxCollider>();
@@ -129,12 +167,15 @@ public class Frostbound : MonoBehaviour
         player.Say(FreedLines[Random.Range(0, FreedLines.Length)]);
 
         look.material.color = Color.green;
+        // Drop back to the ground if freed in mid-air.
+        transform.position = new Vector3(transform.position.x, startPosition.y, transform.position.z);
         body.enabled = false;
         enabled = false;
     }
 
     public void ResetFight()
     {
+        liftLeft = 0f;
         body.enabled = false;
         transform.position = startPosition;
         body.enabled = true;
@@ -145,9 +186,15 @@ public class Frostbound : MonoBehaviour
     void SetState(State next, float time)
     {
         state = next;
+        if (next != State.Stunned) Melt();
         timer = time;
         look.material.color =
             next == State.WindUp ? Color.yellow :
             next == State.Stunned ? Color.cyan : Color.gray;
+    }
+
+    void Melt()
+    {
+        if (ice != null) Destroy(ice);
     }
 }

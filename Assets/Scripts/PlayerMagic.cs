@@ -1,20 +1,25 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-// The hero's magic.
-//  Q  Noor          - one power for every weapon; its form follows the weapon.
-//                     Limit: a shared meter, filled by hits, parries and springs.
-//  R  Chinar Weight - float like a leaf, slam like a boulder. Limit: 8 s rest.
-// Both are unlocked here for testing; in the story they are earned.
+// The hero's magic. Its form follows the weapon in hand:
+//  oar blades = water (lifts), ember sickles = fire (burning ground), ice bow = snow (ice).
+//  Tap Q   - Noor cast. Costs part of the bar.
+//  Hold Q  - Noor Awakening. Needs a full bar; lasts 8 s and ends in a great blast.
+//  R       - Chinar Weight: float like a leaf, slam like a boulder. 8 s rest.
+// All unlocked here for testing; in the story they are earned.
 [RequireComponent(typeof(PlayerController), typeof(PlayerCombat))]
 public class PlayerMagic : MonoBehaviour
 {
     public Transform spring;
     public float noorCost = 34f;
+    public float holdTime = 0.5f;
+    public float awakenTime = 8f;
+    public float awakenSpeed = 1.35f;
     public float slamRadius = 4.5f;
     public float slamRest = 8f;
 
     public bool Busy => slamClock >= 0f;
+    public bool Awakened => awakenLeft > 0f;
 
     static readonly Color Water = new Color(0.2f, 0.6f, 1f);
     static readonly Color Ember = new Color(1f, 0.45f, 0.05f);
@@ -24,99 +29,199 @@ public class PlayerMagic : MonoBehaviour
 
     PlayerController controller;
     PlayerCombat combat;
+    FollowCamera view;
+    Renderer body;
+    Color bodyColor;
+    Light aura;
+
     float noor = 100f;
+    float qHeld = -1f;     // seconds Q has been down, -1 = not held
+    float awakenLeft;
+    float nextAwakenCast;
     float nextSlam;
     float slamClock = -1f;
-    Transform ring;
-    float ringClock;
-    float ringRadius;
     float glowLeft;
 
     void Awake()
     {
         controller = GetComponent<PlayerController>();
         combat = GetComponent<PlayerCombat>();
+        body = GetComponent<Renderer>();
+        bodyColor = body.material.color;
+        aura = gameObject.AddComponent<Light>();
+        aura.type = LightType.Point;
+        aura.range = 9f;
+        aura.intensity = 4f;
+        aura.enabled = false;
     }
 
-    public void Gain(float amount) => noor = Mathf.Min(100f, noor + amount);
+    void Start()
+    {
+        if (Camera.main != null) view = Camera.main.GetComponent<FollowCamera>();
+    }
+
+    public void Gain(float amount)
+    {
+        if (!Awakened) noor = Mathf.Min(100f, noor + amount);
+    }
 
     void Update()
     {
         var k = Keyboard.current;
         if (k == null) return;
 
-        if (spring != null && Flat(spring.position - transform.position) < 1.5f) noor = 100f;
+        if (spring != null && Flat(spring.position - transform.position) < 1.5f) Gain(100f);
 
         bool free = !Busy && !combat.InTakedown && !controller.IsDodging;
-        if (free && k.qKey.wasPressedThisFrame) CastNoor();
-        else if (free && k.rKey.wasPressedThisFrame && Time.time >= nextSlam) StartSlam();
-
+        ReadQ(k, free);
+        if (free && k.rKey.wasPressedThisFrame && Time.time >= nextSlam) StartSlam();
         if (Busy) Slam();
-        GrowRing();
 
-        if (glowLeft > 0f)
+        if (Awakened)
+        {
+            aura.color = Element;
+            Glow(Element);
+            body.material.color = Color.Lerp(bodyColor, Element, 0.6f + 0.4f * Mathf.Sin(Time.time * 12f));
+            awakenLeft = Mathf.Max(0.001f, awakenLeft - Time.deltaTime);
+            // The last blast waits until the hero's hands are free.
+            if (awakenLeft <= 0.001f && !Busy && !combat.InTakedown) FinishAwakening();
+        }
+        else if (glowLeft > 0f)
         {
             glowLeft -= Time.deltaTime;
             if (glowLeft <= 0f) Glow(Steel);
         }
     }
 
-    void CastNoor()
+    void ReadQ(Keyboard k, bool free)
     {
-        if (noor < noorCost)
+        if (k.qKey.wasPressedThisFrame) qHeld = 0f;
+        if (qHeld < 0f) return;
+        qHeld += Time.deltaTime;
+
+        if (free && !Awakened && noor >= 100f && qHeld >= holdTime)
+        {
+            qHeld = -1f;
+            Awaken();
+        }
+        else if (!k.qKey.isPressed)
+        {
+            qHeld = -1f;
+            if (free) Cast();
+        }
+    }
+
+    Color Element => combat.Weapon == 0 ? Water : combat.Weapon == 1 ? Ember : Frost;
+
+    void Awaken()
+    {
+        noor = 0f;
+        awakenLeft = awakenTime;
+        controller.SpeedBoost = awakenSpeed;
+        aura.enabled = true;
+        combat.Say("Noor Awakening:  Noor, wath!  (Light, rise!)");
+        Burst(Color.white, 4f, 1, false);
+        Shake(0.5f);
+    }
+
+    void FinishAwakening()
+    {
+        Color color = Element;
+        EndAwakening();
+        combat.Say("Toofan!  (The storm!)");
+        Burst(color, 7f, 3, true);
+        Shake(0.8f);
+    }
+
+    public void EndAwakening()
+    {
+        awakenLeft = 0f;
+        qHeld = -1f;
+        controller.SpeedBoost = 1f;
+        aura.enabled = false;
+        body.material.color = bodyColor;
+        Glow(Steel);
+    }
+
+    // Every slash throws the element while Awakened.
+    public void SlashMagic()
+    {
+        if (!Awakened) return;
+        if (combat.Weapon == 1) Burst(Ember, 3.8f, 1, false);
+        else if (combat.Weapon == 0) Line(Water, new Vector3(1.6f, 0.4f, 0.3f), 7f, 30f, 1, false);
+        else Line(Frost, new Vector3(0.3f, 0.3f, 2f), 13f, 14f, 1, false);
+    }
+
+    void Cast()
+    {
+        if (Awakened)
+        {
+            if (Time.time < nextAwakenCast) return;
+            nextAwakenCast = Time.time + 1.2f;   // free while Awakened, but not spammed
+        }
+        else if (noor < noorCost)
         {
             combat.Say("Noor is low. Land hits, parry, or find a spring.");
             return;
         }
-        noor -= noorCost;
-        glowLeft = 0.5f;
+        else
+        {
+            noor -= noorCost;
+            glowLeft = 0.5f;
+        }
 
+        Glow(Element);
+        Shake(0.25f);
+        float power = Awakened ? 1.4f : 1f;
         switch (combat.Weapon)
         {
-            case 0: // Oar blades: a wide wave of water.
+            case 0:
                 combat.Say("Noor of Water:  Poen, wath!  (Water, rise!)");
-                Glow(Water);
-                Line(Water, new Vector3(2.5f, 0.7f, 0.4f), 8f, 25f, 2, 2f);
+                Line(Water, new Vector3(2.5f, 1.2f, 0.5f) * power, 8f * power, 30f, 2, true);
                 break;
-            case 1: // Ember sickles: a ring of fire around the hero.
+            case 1:
                 combat.Say("Noor of Fire:  Naar, wath!  (Fire, rise!)");
-                Glow(Ember);
-                Burst(Ember, 3.8f, 3, 1f);
+                Burst(Ember, 3.8f * power, 3, true);
                 break;
-            default: // Ice bow: a long frost lance with a long freeze.
+            default:
                 combat.Say("Noor of Snow:  Sheen, wath!  (Snow, rise!)");
-                Glow(Frost);
-                Line(Frost, new Vector3(0.25f, 0.25f, 2.5f), 14f, 10f, 1, 3.5f);
+                Line(Frost, new Vector3(0.5f, 0.5f, 3f) * power, 14f, 12f * power, 1, true);
                 break;
         }
     }
 
-    void Line(Color color, Vector3 size, float range, float angle, int damage, float stun)
+    void Line(Color color, Vector3 size, float range, float angle, int damage, bool special)
     {
         Vector3 forward = combat.Aim(range);
         Flyer.Launch(transform.position + forward, forward, color, size, 24f, range);
         foreach (var enemy in Frostbound.All.ToArray())
         {
             Vector3 to = enemy.transform.position - transform.position;
-            if (Mathf.Abs(to.y) > 1.5f) continue;
+            if (Mathf.Abs(to.y) > 2.5f) continue;
             to.y = 0f;
-            if (to.magnitude <= range && Vector3.Angle(forward, to) <= angle) Strike(enemy, damage, stun);
+            if (to.magnitude <= range && Vector3.Angle(forward, to) <= angle) Strike(enemy, damage, special);
         }
     }
 
-    void Burst(Color color, float radius, int damage, float stun)
+    void Burst(Color color, float radius, int damage, bool special)
     {
-        if (ring != null) Destroy(ring.gameObject);
-        ring = Flyer.Shape(PrimitiveType.Cylinder, color, new Vector3(1f, 0.05f, 1f)).transform;
-        ring.position = transform.position + Vector3.down * 0.9f;
-        ringClock = 0f;
-        ringRadius = radius;
-
+        Ring.Spread(transform.position + Vector3.down * 0.9f, color, radius);
+        if (special && combat.Weapon == 1) GroundFire.Light(transform.position + Vector3.down * 0.95f, radius);
         foreach (var enemy in Frostbound.All.ToArray())
         {
             Vector3 to = enemy.transform.position - transform.position;
-            if (Mathf.Abs(to.y) <= 2f && Flat(to) <= radius) Strike(enemy, damage, stun);
+            if (Mathf.Abs(to.y) <= 2.5f && Flat(to) <= radius) Strike(enemy, damage, special);
         }
+    }
+
+    // Damage, then the weapon's effect on whoever is still masked.
+    void Strike(Frostbound enemy, int damage, bool special)
+    {
+        enemy.TakeHit(damage);
+        if (!special || !enemy.enabled) return;
+        if (combat.Weapon == 0) enemy.Lift(1.6f);
+        else if (combat.Weapon == 1) enemy.Stun(1f);
+        else enemy.Freeze(3.5f);
     }
 
     void StartSlam()
@@ -138,24 +243,15 @@ public class PlayerMagic : MonoBehaviour
         slamClock = -1f;
         controller.Locked = false;
         glowLeft = 0.3f;
-
-        Burst(Chinar, slamRadius, 2, 2f);
+        Burst(Chinar, slamRadius, 2, false);
+        foreach (var enemy in Frostbound.All)
+            if (Flat(enemy.transform.position - transform.position) <= slamRadius) enemy.Stun(2f);
+        Shake(0.6f);
     }
 
-    // Damage, then stun whoever is still masked so a takedown can follow.
-    static void Strike(Frostbound enemy, int damage, float stun)
+    void Shake(float amount)
     {
-        enemy.TakeHit(damage);
-        if (enemy.enabled) enemy.Stun(stun);
-    }
-
-    void GrowRing()
-    {
-        if (ring == null) return;
-        ringClock += Time.deltaTime;
-        float size = Mathf.Lerp(1f, ringRadius * 2f, ringClock / 0.3f);
-        ring.localScale = new Vector3(size, 0.05f, size);
-        if (ringClock >= 0.3f) Destroy(ring.gameObject);
+        if (view != null) view.Shake(amount);
     }
 
     static float Flat(Vector3 v)
@@ -174,8 +270,9 @@ public class PlayerMagic : MonoBehaviour
     void OnGUI()
     {
         float rest = Mathf.Max(0f, nextSlam - Time.time);
+        string bar = Awakened ? "AWAKENED " + Mathf.CeilToInt(awakenLeft) + " s"
+            : "Noor " + Mathf.RoundToInt(noor) + "%" + (noor >= 100f ? "  (hold Q!)" : "");
         GUI.Box(new Rect(10, 64, 420, 26),
-            "Q: Noor " + Mathf.RoundToInt(noor) + "%" +
-            "    R: Chinar Weight " + (rest > 0f ? Mathf.CeilToInt(rest) + " s" : "ready"));
+            "Q: " + bar + "    R: Chinar Weight " + (rest > 0f ? Mathf.CeilToInt(rest) + " s" : "ready"));
     }
 }

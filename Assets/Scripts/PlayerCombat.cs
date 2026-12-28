@@ -107,7 +107,8 @@ public class PlayerCombat : MonoBehaviour
 
         if (combo > 0)
         {
-            slashClock += Time.deltaTime;
+            // Awakened slashes are faster.
+            slashClock += Time.deltaTime * (magic != null && magic.Awakened ? 1.4f : 1f);
             if (!hitDone && slashClock >= hitMoment) Hit();
             if (slashClock >= slashTime)
             {
@@ -154,6 +155,7 @@ public class PlayerCombat : MonoBehaviour
     void Hit()
     {
         hitDone = true;
+        int bonus = magic != null && magic.Awakened ? 1 : 0;
         // Sickles reach further on their chains; the bow shoots far but narrow.
         float range = Weapon == 1 ? reach + 1f : Weapon == 2 ? 10f : reach;
         float arc = Weapon == 2 ? 12f : 75f;
@@ -167,10 +169,11 @@ public class PlayerCombat : MonoBehaviour
             to.y = 0f;
             if (to.magnitude <= range && Vector3.Angle(transform.forward, to) <= arc)
             {
-                enemy.TakeHit(combo == 3 && Weapon != 2 ? 2 : 1);
+                enemy.TakeHit((combo == 3 && Weapon != 2 ? 2 : 1) + bonus);
                 if (magic != null) magic.Gain(8f);
             }
         }
+        if (magic != null) magic.SlashMagic();
     }
 
     public void Say(string line)
@@ -262,6 +265,7 @@ public class PlayerCombat : MonoBehaviour
         if (health <= 0)
         {
             health = maxHealth;
+            if (magic != null) magic.EndAwakening();
             controller.Respawn();
             foreach (var enemy in Frostbound.All) enemy.ResetFight();
         }

@@ -17,6 +17,7 @@ public class PlayerController : MonoBehaviour
 
     // Set during a takedown, when PlayerCombat moves the player itself.
     public bool Locked { get; set; }
+    public float SpeedBoost { get; set; } = 1f;
 
     CharacterController body;
     float fallSpeed;
@@ -48,7 +49,7 @@ public class PlayerController : MonoBehaviour
         float x = (k.dKey.isPressed ? 1 : 0) - (k.aKey.isPressed ? 1 : 0);
         float z = (k.wKey.isPressed ? 1 : 0) - (k.sKey.isPressed ? 1 : 0);
         Vector3 move = Vector3.ClampMagnitude(new Vector3(x, 0, z), 1f);
-        float speed = k.leftShiftKey.isPressed ? runSpeed : walkSpeed;
+        float speed = (k.leftShiftKey.isPressed ? runSpeed : walkSpeed) * SpeedBoost;
 
         if (body.isGrounded)
         {

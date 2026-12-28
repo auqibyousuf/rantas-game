@@ -58,6 +58,8 @@ public static class RoomBuilder
 
         Raider(room, combat, new Vector3(-3, 1.1f, 17));
         Raider(room, combat, new Vector3(3, 1.1f, 18));
+        Raider(room, combat, new Vector3(-6, 1.1f, 18));
+        Raider(room, combat, new Vector3(6, 1.1f, 17));
 
         UnityEditor.SceneManagement.EditorSceneManager.MarkAllScenesDirty();
     }

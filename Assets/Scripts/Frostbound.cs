@@ -132,9 +132,7 @@ public class Frostbound : MonoBehaviour
     {
         Stun(time);
         if (ice != null) return;
-        ice = Flyer.Shape(PrimitiveType.Cube, new Color(0.7f, 0.95f, 1f), new Vector3(1.4f, 0.55f, 1.4f));
-        ice.transform.SetParent(transform, false);
-        ice.transform.localPosition = new Vector3(0f, -0.7f, 0f);
+        ice = KashmirFx.Icicles(transform);
     }
 
     public void Burn(int damage)

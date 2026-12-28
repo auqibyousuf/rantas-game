@@ -25,7 +25,10 @@ public static class RoomBuilder
         player.AddComponent<CharacterController>();
         player.AddComponent<PlayerController>();
         var combat = player.AddComponent<PlayerCombat>();
-        combat.blades = Blades(player.transform);
+        combat.weapons = new[] { Blades(player.transform), Sickles(player.transform), Bow(player.transform) };
+        combat.blades = combat.weapons[0];
+        combat.weapons[1].gameObject.SetActive(false);
+        combat.weapons[2].gameObject.SetActive(false);
 
         // A spring to refill the water flask.
         var spring = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
@@ -67,6 +70,24 @@ public static class RoomBuilder
         var source = player.GetComponent<Renderer>().sharedMaterial;
         OarBlade.Build(pivot, -1f, source);
         OarBlade.Build(pivot, 1f, source);
+        return pivot;
+    }
+
+    static Transform Sickles(Transform player)
+    {
+        var pivot = new GameObject("Sickles").transform;
+        pivot.SetParent(player, false);
+        var source = player.GetComponent<Renderer>().sharedMaterial;
+        OarBlade.Sickle(pivot, -1f, source);
+        OarBlade.Sickle(pivot, 1f, source);
+        return pivot;
+    }
+
+    static Transform Bow(Transform player)
+    {
+        var pivot = new GameObject("IceBow").transform;
+        pivot.SetParent(player, false);
+        OarBlade.Bow(pivot, player.GetComponent<Renderer>().sharedMaterial);
         return pivot;
     }
 

@@ -18,7 +18,7 @@ Designed and directed by Auqib Yousuf.
 3. WASD to move, Shift to run, Space to jump.
 4. J or left click to slash, K or right click to parry, F or L to dodge.
 5. E for a takedown on a stunned or weakened raider.
-6. Q for Vyeth Wave (water), R for Chinar Weight (slam). Refill water at the blue spring.
+6. 1/2/3 switch weapons. Q casts Noor (water, fire or snow by weapon). R is Chinar Weight.
 
 ## Licence
 Copyright (c) 2026 Auqib Yousuf. All rights reserved. See [LICENSE](LICENSE).

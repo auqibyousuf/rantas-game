@@ -108,6 +108,7 @@ public class Frostbound : MonoBehaviour
     }
 
     public void Stun() => SetState(State.Stunned, stunTime);
+    public void Stun(float time) => SetState(State.Stunned, time);
 
     public void TakeHit(int damage)
     {

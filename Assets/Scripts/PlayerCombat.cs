@@ -12,7 +12,10 @@ public class PlayerCombat : MonoBehaviour
     public float reach = 2.4f;
     public float parryWindow = 0.25f;
     public float parryCooldown = 0.45f;
-    public Transform blades;
+    public Transform blades;           // the weapon in hand
+    public Transform[] weapons;        // 0 oar blades, 1 ember sickles, 2 ice bow
+    public int Weapon { get; private set; }
+    static readonly string[] WeaponNames = { "Oar blades", "Ember sickles", "Ice bow" };
     public float takedownTime = 1.2f;
     public float takedownReach = 2.8f;
 
@@ -61,6 +64,14 @@ public class PlayerCombat : MonoBehaviour
         bool parry = k.kKey.wasPressedThisFrame || (m != null && m.rightButton.wasPressedThisFrame);
 
         parryLeft -= Time.deltaTime;
+
+        // Switching keeps the combo going.
+        if (held == null)
+        {
+            if (k.digit1Key.wasPressedThisFrame) Equip(0);
+            if (k.digit2Key.wasPressedThisFrame) Equip(1);
+            if (k.digit3Key.wasPressedThisFrame) Equip(2);
+        }
 
         if (held != null)
         {
@@ -116,25 +127,49 @@ public class PlayerCombat : MonoBehaviour
         queued = false;
         parryLeft = 0f;
 
-        var target = Frostbound.Nearest(transform.position, 3.5f);
+        Aim(Weapon == 2 ? 10f : 3.5f);
+    }
+
+    // Turns to the nearest raider in range and returns the facing direction.
+    public Vector3 Aim(float range)
+    {
+        var target = Frostbound.Nearest(transform.position, range);
         if (target != null)
         {
             Vector3 to = target.transform.position - transform.position;
             to.y = 0f;
             if (to != Vector3.zero) transform.forward = to.normalized;
         }
+        return transform.forward;
+    }
+
+    void Equip(int number)
+    {
+        if (weapons == null || number >= weapons.Length) return;
+        Weapon = number;
+        for (int i = 0; i < weapons.Length; i++) weapons[i].gameObject.SetActive(i == number);
+        blades = weapons[number];
     }
 
     void Hit()
     {
         hitDone = true;
+        // Sickles reach further on their chains; the bow shoots far but narrow.
+        float range = Weapon == 1 ? reach + 1f : Weapon == 2 ? 10f : reach;
+        float arc = Weapon == 2 ? 12f : 75f;
+        if (Weapon == 2)
+            Flyer.Launch(transform.position + transform.forward, transform.forward,
+                         Color.white, new Vector3(0.08f, 0.08f, 0.8f), 40f, range);
         foreach (var enemy in Frostbound.All.ToArray())
         {
             Vector3 to = enemy.transform.position - transform.position;
             if (Mathf.Abs(to.y) > 1.5f) continue;
             to.y = 0f;
-            if (to.magnitude <= reach && Vector3.Angle(transform.forward, to) <= 75f)
-                enemy.TakeHit(combo == 3 ? 2 : 1);
+            if (to.magnitude <= range && Vector3.Angle(transform.forward, to) <= arc)
+            {
+                enemy.TakeHit(combo == 3 && Weapon != 2 ? 2 : 1);
+                if (magic != null) magic.Gain(8f);
+            }
         }
     }
 
@@ -218,6 +253,7 @@ public class PlayerCombat : MonoBehaviour
         if (parryLeft > 0f)
         {
             attacker.Stun();
+            if (magic != null) magic.Gain(25f);
             nextParry = 0f;
             return;
         }
@@ -252,6 +288,7 @@ public class PlayerCombat : MonoBehaviour
 
         GUI.Box(new Rect(10, 10, 420, 48),
             "Health: " + health + " / " + maxHealth +
+            "   Weapon (1/2/3): " + WeaponNames[Weapon] +
             "\nSlash: J / left click   Parry: K / right click   Dodge: F or L");
     }
 }

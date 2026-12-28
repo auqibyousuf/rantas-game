@@ -3,18 +3,20 @@
 An original action-adventure game set in a mythical Kashmir: fast combat, parkour and puzzles.
 Designed and directed by Auqib Yousuf.
 
-**Status:** early prototype (Phase 1). Built with Unity 6 and C#. Not yet tested in the editor.
+**Status:** early prototype (Phase 2). Built with Unity 6 and C#. Not yet tested in the editor.
 
-## Phase 1
+## So far
 - Walk, run and jump
 - Follow camera
 - A door that opens when you stand on a plate
 - One-click test room builder
+- Slash combo, dodge and parry against two Frostbound raiders
 
 ## Try it
 1. Create a Unity 6 (URP) project and copy in the `Assets` folder.
 2. Menu: **Rantas > Build Test Room**, then press **Play**.
 3. WASD to move, Shift to run, Space to jump.
+4. J or left click to slash, K or right click to parry, F or L to dodge.
 
 ## Licence
 Copyright (c) 2026 Auqib Yousuf. All rights reserved. See [LICENSE](LICENSE).

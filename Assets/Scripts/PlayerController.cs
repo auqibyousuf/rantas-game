@@ -8,14 +8,29 @@ public class PlayerController : MonoBehaviour
     public float runSpeed = 9f;
     public float jumpHeight = 1.6f;
     public float gravity = -25f;
+    public float dodgeSpeed = 16f;
+    public float dodgeTime = 0.22f;
+    public float dodgeCooldown = 0.5f;
+
+    public bool IsDodging => dodgeLeft > 0f;
 
     CharacterController body;
     float fallSpeed;
+    float dodgeLeft;
+    float nextDodge;
+    Vector3 dodgeDirection;
+    Vector3 startPosition;
 
-    void Awake() => body = GetComponent<CharacterController>();
+    void Awake()
+    {
+        body = GetComponent<CharacterController>();
+        startPosition = transform.position;
+    }
 
     void Update()
     {
+        if (transform.position.y < -10f) Respawn();
+
         var k = Keyboard.current;
         if (k == null) return;
 
@@ -32,7 +47,32 @@ public class PlayerController : MonoBehaviour
         }
         fallSpeed += gravity * Time.deltaTime;
 
-        if (move != Vector3.zero) transform.forward = move;
-        body.Move((move * speed + Vector3.up * fallSpeed) * Time.deltaTime);
+        if ((k.fKey.wasPressedThisFrame || k.lKey.wasPressedThisFrame) && Time.time >= nextDodge)
+        {
+            dodgeDirection = move != Vector3.zero ? move.normalized : transform.forward;
+            dodgeLeft = dodgeTime;
+            nextDodge = Time.time + dodgeCooldown;
+        }
+
+        Vector3 flat = move * speed;
+        if (IsDodging)
+        {
+            dodgeLeft -= Time.deltaTime;
+            flat = dodgeDirection * dodgeSpeed;
+            transform.forward = dodgeDirection;
+        }
+        else if (move != Vector3.zero) transform.forward = move;
+
+        body.Move((flat + Vector3.up * fallSpeed) * Time.deltaTime);
+    }
+
+    public void Respawn()
+    {
+        // A CharacterController must be off while we teleport it.
+        body.enabled = false;
+        transform.position = startPosition;
+        body.enabled = true;
+        fallSpeed = 0f;
+        dodgeLeft = 0f;
     }
 }

@@ -6,11 +6,8 @@ public static class RoomBuilder
     [MenuItem("Rantas/Build Test Room")]
     static void Build()
     {
-        if (GameObject.Find("TestRoom") != null)
-        {
-            Debug.Log("TestRoom already exists. Delete it to rebuild.");
-            return;
-        }
+        var old = GameObject.Find("TestRoom");
+        if (old != null) Object.DestroyImmediate(old);
         var room = new GameObject("TestRoom");
 
         Box(room, "Floor", new Vector3(0, -0.5f, 5), new Vector3(20, 1, 30));
@@ -27,6 +24,8 @@ public static class RoomBuilder
         Object.DestroyImmediate(player.GetComponent<CapsuleCollider>());
         player.AddComponent<CharacterController>();
         player.AddComponent<PlayerController>();
+        var combat = player.AddComponent<PlayerCombat>();
+        combat.blades = Blades(player.transform);
 
         var trigger = plate.AddComponent<PlateDoor>();
         trigger.player = player.transform;
@@ -42,7 +41,46 @@ public static class RoomBuilder
         if (follow == null) follow = cam.gameObject.AddComponent<FollowCamera>();
         follow.target = player.transform;
 
+        Raider(room, combat, new Vector3(-3, 1.1f, 17));
+        Raider(room, combat, new Vector3(3, 1.1f, 18));
+
         UnityEditor.SceneManagement.EditorSceneManager.MarkAllScenesDirty();
+    }
+
+    // Two curved oar blades (grey boxes for now), swung around one pivot.
+    static Transform Blades(Transform player)
+    {
+        var pivot = new GameObject("Blades").transform;
+        pivot.SetParent(player, false);
+        foreach (float side in new[] { -0.6f, 0.6f })
+            Part(pivot, "Blade", new Vector3(side, 0, 0.6f), new Vector3(0.1f, 0.15f, 1f));
+        return pivot;
+    }
+
+    static void Raider(GameObject room, PlayerCombat player, Vector3 position)
+    {
+        var raider = GameObject.CreatePrimitive(PrimitiveType.Capsule);
+        raider.name = "Raider";
+        raider.transform.SetParent(room.transform);
+        raider.transform.position = position;
+        raider.transform.forward = Vector3.back;
+        Object.DestroyImmediate(raider.GetComponent<CapsuleCollider>());
+        raider.AddComponent<CharacterController>();
+        var enemy = raider.AddComponent<Frostbound>();
+        enemy.player = player;
+        enemy.mask = Part(raider.transform, "FrostMask", new Vector3(0, 0.55f, 0.45f), new Vector3(0.6f, 0.35f, 0.2f));
+    }
+
+    // A visual-only box attached to a character (no collider).
+    static GameObject Part(Transform parent, string name, Vector3 position, Vector3 size)
+    {
+        var part = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        part.name = name;
+        Object.DestroyImmediate(part.GetComponent<BoxCollider>());
+        part.transform.SetParent(parent, false);
+        part.transform.localPosition = position;
+        part.transform.localScale = size;
+        return part;
     }
 
     static GameObject Box(GameObject parent, string name, Vector3 position, Vector3 size)

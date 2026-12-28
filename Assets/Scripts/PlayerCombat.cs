@@ -20,20 +20,14 @@ public class PlayerCombat : MonoBehaviour
     public float takedownTime = 1.2f;
     public float takedownReach = 2.8f;
 
-    // Kashmiri lines: to be checked with a native speaker.
-    static readonly string[] TakedownNames = { "Shikara Turn", "Ghat Push", "Chinar Fall" };
-    static readonly string[] HeroLines =
-    {
-        "Wuch yapaer!  (Look here!)",
-        "Gara gatsh!  (Go home!)",
-        "Bas!  (Enough!)"
-    };
+    static readonly string[] TakedownLines = { "take_shikara", "take_ghat", "take_chinar" };
 
     Frostbound held;
     float takedownClock;
     int takedownMove;
     string subtitle;
     float subtitleUntil;
+    AudioSource voice;
 
     public bool InTakedown => held != null;
 
@@ -52,6 +46,7 @@ public class PlayerCombat : MonoBehaviour
         controller = GetComponent<PlayerController>();
         magic = GetComponent<PlayerMagic>();
         health = maxHealth;
+        voice = gameObject.AddComponent<AudioSource>();
     }
 
     void Update()
@@ -177,10 +172,23 @@ public class PlayerCombat : MonoBehaviour
         if (magic != null) magic.SlashMagic();
     }
 
-    public void Say(string line)
+    // An on-screen message with no voice.
+    public void Say(string message)
     {
-        subtitle = line;
+        subtitle = message;
         subtitleUntil = Time.time + 2.5f;
+    }
+
+    // A spoken line: English subtitle, plus the Kashmiri recording if there is one.
+    public void Speak(string id)
+    {
+        var line = Dialogue.Lines[id];
+        Say(line.Speaker + ":  " + line.English);
+        var clip = Resources.Load<AudioClip>("Voice/" + id);
+        if (clip == null) return;
+        voice.Stop();
+        voice.PlayOneShot(clip);
+        subtitleUntil = Time.time + Mathf.Max(2.5f, clip.length + 0.5f);
     }
 
     Frostbound TakedownTarget()
@@ -203,7 +211,7 @@ public class PlayerCombat : MonoBehaviour
         takedownClock = 0f;
         combo = 0;
         parryLeft = 0f;
-        Say(TakedownNames[takedownMove] + ":  " + HeroLines[takedownMove]);
+        Speak(TakedownLines[takedownMove]);
     }
 
     void Takedown()
@@ -244,7 +252,7 @@ public class PlayerCombat : MonoBehaviour
             var freed = held;
             held = null;
             controller.Locked = false;
-            takedownMove = (takedownMove + 1) % TakedownNames.Length;
+            takedownMove = (takedownMove + 1) % TakedownLines.Length;
             freed.Free();
             PoseBlades();
         }
@@ -289,7 +297,7 @@ public class PlayerCombat : MonoBehaviour
         if (held == null && TakedownTarget() != null)
             GUI.Box(new Rect(Screen.width / 2 - 90, Screen.height - 90, 180, 26), "E: Takedown");
         if (Time.time < subtitleUntil)
-            GUI.Box(new Rect(Screen.width / 2 - 220, Screen.height - 58, 440, 26), subtitle);
+            GUI.Box(new Rect(Screen.width / 2 - 260, Screen.height - 58, 520, 26), subtitle);
 
         GUI.Box(new Rect(10, 10, 420, 48),
             "Health: " + health + " / " + maxHealth +

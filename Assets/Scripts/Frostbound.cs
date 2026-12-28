@@ -19,14 +19,6 @@ public class Frostbound : MonoBehaviour
     public float recoverTime = 0.9f;
     public float stunTime = 2f;
 
-    // Kashmiri lines: to be checked with a native speaker.
-    static readonly string[] FreedLines =
-    {
-        "Freed raider: Ba kati chus?  (Where am I?)",
-        "Freed raider: Shukriya...  (Thank you...)",
-        "Freed raider: Mye chhu tur.  (I am cold.)"
-    };
-
     enum State { Idle, Chase, WindUp, Recover, Stunned, Held }
 
     CharacterController body;
@@ -165,7 +157,7 @@ public class Frostbound : MonoBehaviour
         var shard = mask.AddComponent<Rigidbody>();
         shard.AddForce(Vector3.up * 4f - transform.forward * 3f, ForceMode.VelocityChange);
         Object.Destroy(mask, 3f);
-        player.Say(FreedLines[Random.Range(0, FreedLines.Length)]);
+        player.Speak("freed_" + Random.Range(1, 4));
 
         look.material.color = new Color(0.80f, 0.55f, 0.15f);   // warm again
         // Drop back to the ground if freed in mid-air.

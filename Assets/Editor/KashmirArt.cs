@@ -80,6 +80,17 @@ public static class KashmirArt
         return pheran;
     }
 
+    // Boatman Kak: brown pheran, white beard and cap.
+    public static void Elder(Transform body)
+    {
+        body.GetComponent<Renderer>().enabled = false;
+        Robe(body, Walnut, Cream);
+        Shape(body, PrimitiveType.Sphere, "Head", Skin, new Vector3(0, .65f, 0), Vector3.one * .46f);
+        Shape(body, PrimitiveType.Sphere, "Cap", Cream, new Vector3(0, .86f, -.02f), new Vector3(.44f, .24f, .44f));
+        Shape(body, PrimitiveType.Sphere, "Beard", Cream, new Vector3(0, .5f, .17f), new Vector3(.3f, .3f, .18f));
+        Eyes(body, .68f, .22f, Dark);
+    }
+
     static Renderer Robe(Transform body, Color cloth, Color trim)
     {
         var robe = Cone(body, "Pheran", cloth, new Vector3(0, -.85f, 0), .60f, .30f, 1.32f);

@@ -70,6 +70,16 @@ public static class RoomBuilder
 
         CornerArt.Dress(room.transform, cam);
 
+        var kak = GameObject.CreatePrimitive(PrimitiveType.Capsule);
+        kak.name = "BoatmanKak";
+        kak.transform.SetParent(room.transform);
+        kak.transform.position = new Vector3(-3.5f, 1f, -2f);
+        kak.transform.forward = Vector3.right;
+        KashmirArt.Elder(kak.transform);
+        var talk = kak.AddComponent<Talk>();
+        talk.player = combat;
+        talk.lines = new[] { "kak_01", "kak_02", "kak_03", "kak_04", "kak_05" };
+
         Raider(room, combat, new Vector3(-3, 1.1f, 17));
         Raider(room, combat, new Vector3(3, 1.1f, 18));
         Raider(room, combat, new Vector3(-6, 1.1f, 18));

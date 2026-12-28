@@ -125,7 +125,7 @@ public class PlayerMagic : MonoBehaviour
         controller.SpeedBoost = awakenSpeed;
         aura.enabled = true;
         halo = KashmirFx.LeafHalo(transform);
-        combat.Say("Noor Awakening:  Noor, wath!  (Light, rise!)");
+        combat.Speak("noor_awaken");
         Burst(Color.white, 4f, 1, false);
         Shake(0.5f);
     }
@@ -134,7 +134,7 @@ public class PlayerMagic : MonoBehaviour
     {
         Color color = Element;
         EndAwakening();
-        combat.Say("Toofan!  (The storm!)");
+        combat.Speak("toofan");
         Burst(color, 7f, 3, true);
         KashmirFx.Leaves(transform.position, 70, 8f);   // the chinar storm
         Shake(0.8f);
@@ -184,15 +184,15 @@ public class PlayerMagic : MonoBehaviour
         switch (combat.Weapon)
         {
             case 0:
-                combat.Say("Pamposh of the Dal:  Poen, wath!  (Water, rise!)");
+                combat.Speak("noor_water");
                 Line(Water, new Vector3(2.5f, 1.2f, 0.5f) * power, 8f * power, 30f, 2, true);
                 break;
             case 1:
-                combat.Say("Kangri Fire:  Naar, wath!  (Fire, rise!)");
+                combat.Speak("noor_fire");
                 Burst(Ember, 3.8f * power, 3, true);
                 break;
             default:
-                combat.Say("Chillai Kalan:  Sheen, wath!  (Snow, rise!)");
+                combat.Speak("noor_snow");
                 Line(Frost, new Vector3(0.5f, 0.5f, 3f) * power, 14f, 12f * power, 1, true);
                 break;
         }
@@ -248,7 +248,7 @@ public class PlayerMagic : MonoBehaviour
         slamClock = 0f;
         nextSlam = Time.time + slamRest;
         controller.Locked = true;
-        combat.Say("Chinar Weight:  Bonyi panuk haar!  (Fall of the chinar leaf!)");
+        combat.Speak("chinar_weight");
         Glow(Chinar);
     }
 
